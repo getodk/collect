@@ -20,6 +20,7 @@ import static org.odk.collect.maps.traces.TraceDescriptionKt.getMarkersForPoints
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Point;
 import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
@@ -99,6 +100,7 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
     SettingsProvider settingsProvider;
 
     private GoogleMap map;
+    private TapLocationRecorder tapLocationRecorder;
     private MapScaleView scaleView;
     private ReadyListener readyListener;
     private ErrorListener errorListener;
@@ -127,6 +129,7 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         View view = inflater.inflate(R.layout.map_layout, container, false);
 
         scaleView = view.findViewById(R.id.scale_view);
+        tapLocationRecorder = view.findViewById(R.id.tap_location_recorder);
 
         SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.map);
         mapFragment.getMapAsync((GoogleMap googleMap) -> {
@@ -409,13 +412,22 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
             if (featureClickListener != null && markerFeature.getSecond().isClickable()) {
                 featureClickListener.onFeature(markerFeature.getFirst());
             } else {
-                onMapClick(marker.getPosition());
+                onMapClick(getTapLocation(marker));
             }
         } else {
-            onMapClick(marker.getPosition());
+            onMapClick(getTapLocation(marker));
         }
 
         return true;  // consume the event (no default zoom and popup behaviour)
+    }
+
+    private LatLng getTapLocation(Marker marker) {
+        Point tap = tapLocationRecorder.consumeLastTap();
+        if (tap != null) {
+            return map.getProjection().fromScreenLocation(tap);
+        } else {
+            return marker.getPosition();
+        }
     }
 
     @Override
