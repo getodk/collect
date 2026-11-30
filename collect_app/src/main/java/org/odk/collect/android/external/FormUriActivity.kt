@@ -34,7 +34,7 @@ import org.odk.collect.android.utilities.SavepointsRepositoryProvider
 import org.odk.collect.androidshared.ui.EdgeToEdge.setView
 import org.odk.collect.async.Scheduler
 import org.odk.collect.crashhandler.CrashHandler
-import org.odk.collect.crashhandler.hasCrashed
+import org.odk.collect.crashhandler.canLaunch
 import org.odk.collect.forms.savepoints.Savepoint
 import org.odk.collect.projects.ProjectsRepository
 import org.odk.collect.settings.SettingsProvider
@@ -107,7 +107,7 @@ class FormUriActivity : LocalizedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         CrashHandler.getInstance(this)?.also {
-            if (it.hasCrashed(this)) {
+            if (!it.canLaunch(this)) {
                 super.onCreate(null)
                 ActivityUtils.startActivityAndCloseAllOthers(this, CrashHandlerActivity::class.java)
                 return

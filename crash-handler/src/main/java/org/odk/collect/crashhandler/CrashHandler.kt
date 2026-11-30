@@ -162,6 +162,10 @@ fun CrashHandler.hasCrashed(context: Context): Boolean {
     return getCrash(context) != null
 }
 
+fun CrashHandler.canLaunch(context: Context): Boolean {
+    return getCrash(context) !is Crash.ConditionFailure
+}
+
 sealed class Crash {
     class ConditionFailure(val message: String) : Crash()
     class Normal(val message: String) : Crash()

@@ -22,7 +22,7 @@ import org.odk.collect.androidshared.ui.SnackbarUtils
 import org.odk.collect.androidshared.ui.SnackbarUtils.DURATION_SHORT
 import org.odk.collect.async.network.NetworkStateProvider
 import org.odk.collect.crashhandler.CrashHandler
-import org.odk.collect.crashhandler.hasCrashed
+import org.odk.collect.crashhandler.canLaunch
 import org.odk.collect.lists.EmptyListView
 import org.odk.collect.lists.RecyclerViewUtils
 import org.odk.collect.permissions.PermissionListener
@@ -53,7 +53,7 @@ class BlankFormListActivity : LocalizedActivity(), OnFormItemClickListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         CrashHandler.getInstance(this)?.also {
-            if (it.hasCrashed(this)) {
+            if (!it.canLaunch(this)) {
                 super.onCreate(null)
                 ActivityUtils.startActivityAndCloseAllOthers(this, CrashHandlerActivity::class.java)
                 return

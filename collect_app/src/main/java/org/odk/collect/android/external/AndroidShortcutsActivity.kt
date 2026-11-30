@@ -34,7 +34,7 @@ import org.odk.collect.android.formlists.blankformlist.BlankFormListItem
 import org.odk.collect.android.formlists.blankformlist.BlankFormListViewModel
 import org.odk.collect.android.injection.DaggerUtils
 import org.odk.collect.crashhandler.CrashHandler
-import org.odk.collect.crashhandler.hasCrashed
+import org.odk.collect.crashhandler.canLaunch
 import org.odk.collect.settings.SettingsProvider
 import java.util.UUID
 import javax.inject.Inject
@@ -55,7 +55,7 @@ class AndroidShortcutsActivity : AppCompatActivity() {
 
     public override fun onCreate(bundle: Bundle?) {
         CrashHandler.getInstance(this)?.also {
-            if (it.hasCrashed(this)) {
+            if (!it.canLaunch(this)) {
                 super.onCreate(null)
                 ActivityUtils.startActivityAndCloseAllOthers(this, CrashHandlerActivity::class.java)
                 return

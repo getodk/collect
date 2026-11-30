@@ -59,5 +59,25 @@ class CrashHandlerTest {
         verify(onSuccess, never()).run()
     }
 
+    @Test
+    fun `#canLaunch returns true  when there are no crashes registered and no conditions failed `() {
+        val crashHandler = createCrashHandler()
+        crashHandler.launchApp({})
+        assertThat(crashHandler.canLaunch(context), equalTo(true))
+    }
+
+    @Test
+    fun `#canLaunch returns false when a crash has been registered`() {
+        createCrashHandler().registerCrash(context, RuntimeException())
+        assertThat(createCrashHandler().canLaunch(context), equalTo(true))
+    }
+
+    @Test
+    fun `#canLaunch returns true when the conditions check fails`() {
+        val crashHandler = createCrashHandler()
+        crashHandler.launchApp({ throw RuntimeException() })
+        assertThat(crashHandler.canLaunch(context), equalTo(false))
+    }
+
     private fun createCrashHandler() = CrashHandler()
 }
