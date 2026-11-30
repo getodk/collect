@@ -29,8 +29,10 @@ class GoogleMapsOfflineTileProvider(private val mbtiles: MbtilesFile) : TileProv
     }
 
     private fun getOverzoomedTile(x: Int, y: Int, z: Int): Tile {
-        // Each zoom level splits a tile into 2x2 smaller ones, so a tile at max zoom (the parent)
-        // is split into tilesPerSide x tilesPerSide tiles at zoom z (e.g. 4x4 two levels deeper).
+        // Tiles form a quadtree: each tile has 4 children (2x2) at the next zoom level. Above the
+        // max zoom available in the file we extend that quadtree ourselves by subdividing the max
+        // zoom tile that covers this one (called parent below, although it can be several levels
+        // up) into tilesPerSide x tilesPerSide tiles at zoom z.
         // x / tilesPerSide and y / tilesPerSide give the parent.
         val tilesPerSide = 2.0.pow(z - maximumZoom).toInt()
         val parentData = mbtiles.getTileBlob(maximumZoom, x / tilesPerSide, y / tilesPerSide)
