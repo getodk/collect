@@ -71,6 +71,7 @@ import org.odk.collect.androidshared.ui.ToastUtils;
 import org.odk.collect.androidshared.ui.multiclicksafe.MultiClickGuard;
 import org.odk.collect.async.network.NetworkStateProvider;
 import org.odk.collect.crashhandler.CrashHandler;
+import org.odk.collect.crashhandler.CrashHandlerKt;
 import org.odk.collect.lists.selects.MultiSelectViewModel;
 import org.odk.collect.settings.SettingsProvider;
 import org.odk.collect.settings.keys.ProjectKeys;
@@ -144,7 +145,7 @@ public class InstanceUploaderListActivity extends LocalizedActivity implements
     @Override
     public void onCreate(Bundle savedInstanceState) {
         CrashHandler crashHandler = CrashHandler.getInstance(this);
-        if (crashHandler != null && crashHandler.getCrash(this) != null) {
+        if (crashHandler != null && !CrashHandlerKt.canLaunch(crashHandler, this)) {
             super.onCreate(null);
             ActivityUtils.startActivityAndCloseAllOthers(this, CrashHandlerActivity.class);
             return;

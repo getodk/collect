@@ -129,7 +129,7 @@ public class FormDownloadListActivity extends FormListActivity implements FormLi
     @SuppressWarnings("unchecked")
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        if (detectCrash()) {
+        if (!checkCanLaunch()) {
             return;
         }
 

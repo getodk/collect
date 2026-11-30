@@ -38,6 +38,7 @@ import org.odk.collect.android.injection.DaggerUtils;
 import org.odk.collect.androidshared.ui.ObviousProgressBar;
 import org.odk.collect.androidshared.ui.multiclicksafe.MultiClickGuard;
 import org.odk.collect.crashhandler.CrashHandler;
+import org.odk.collect.crashhandler.CrashHandlerKt;
 import org.odk.collect.settings.SettingsProvider;
 import org.odk.collect.strings.localization.LocalizedActivity;
 import timber.log.Timber;
@@ -307,14 +308,14 @@ public abstract class AppListActivity extends LocalizedActivity {
         progressBar.show();
     }
 
-    protected boolean detectCrash() {
+    protected boolean checkCanLaunch() {
         CrashHandler crashHandler = CrashHandler.getInstance(this);
-        if (crashHandler != null && crashHandler.getCrash(this) != null) {
+        if (crashHandler != null && !CrashHandlerKt.canLaunch(crashHandler, this)) {
             super.onCreate(null);
             ActivityUtils.startActivityAndCloseAllOthers(this, CrashHandlerActivity.class);
-            return true;
-        } else {
             return false;
+        } else {
+            return true;
         }
     }
 }

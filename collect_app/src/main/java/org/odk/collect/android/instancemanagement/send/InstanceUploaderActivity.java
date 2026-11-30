@@ -42,6 +42,7 @@ import org.odk.collect.android.utilities.WebCredentialsUtils;
 import org.odk.collect.android.views.DayNightProgressDialog;
 import org.odk.collect.async.DefaultDispatcherProvider;
 import org.odk.collect.crashhandler.CrashHandler;
+import org.odk.collect.crashhandler.CrashHandlerKt;
 import org.odk.collect.forms.instances.InstancesRepository;
 import org.odk.collect.openrosa.http.OpenRosaConstants;
 import org.odk.collect.settings.SettingsProvider;
@@ -96,7 +97,7 @@ public class InstanceUploaderActivity extends LocalizedActivity implements AuthD
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         CrashHandler crashHandler = CrashHandler.getInstance(this);
-        if (crashHandler != null && crashHandler.getCrash(this) != null) {
+        if (crashHandler != null && !CrashHandlerKt.canLaunch(crashHandler, this)) {
             super.onCreate(null);
             ActivityUtils.startActivityAndCloseAllOthers(this, CrashHandlerActivity.class);
             return;

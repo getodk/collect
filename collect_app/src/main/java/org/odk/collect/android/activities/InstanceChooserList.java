@@ -103,7 +103,7 @@ public class InstanceChooserList extends AppListActivity implements InstanceList
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        if (detectCrash()) {
+        if (!checkCanLaunch()) {
             return;
         }
 
