@@ -19,27 +19,27 @@ class CrashHandlerTest {
     }
 
     @Test
-    fun hasCrashed_whenThereAreNoCrashesRegistered_andNoConditionsFailed_returnsFalse() {
+    fun `#hasCrashed returns false when there are no crashes registered and no conditions failed`() {
         val crashHandler = createCrashHandler()
         crashHandler.launchApp({})
         assertThat(crashHandler.hasCrashed(context), equalTo(false))
     }
 
     @Test
-    fun hasCrashed_whenThereHasBeenACrashRegistered_returnsTrue() {
+    fun `#hasCrashed returns true when a crash has been registered`() {
         createCrashHandler().registerCrash(context, RuntimeException())
         assertThat(createCrashHandler().hasCrashed(context), equalTo(true))
     }
 
     @Test
-    fun hasCrashed_whenCheckingConditionsFails_returnsTrue() {
+    fun `#hasCrashed returns true when the conditions check fails`() {
         val crashHandler = createCrashHandler()
         crashHandler.launchApp({ throw RuntimeException() })
         assertThat(crashHandler.hasCrashed(context), equalTo(true))
     }
 
     @Test
-    fun launchApp_whenConditionsFail_runsOnSuccess() {
+    fun `#launchApp runs onSuccess when the conditions check does not fail`() {
         val crashHandler = createCrashHandler()
 
         val onSuccess = mock<Runnable>()
@@ -48,7 +48,7 @@ class CrashHandlerTest {
     }
 
     @Test
-    fun launchApp_whenSomethingFails_doesNotRunOnSuccess() {
+    fun `#launchApp does not run onSuccess when the conditions check fails`() {
         val crashHandler = createCrashHandler()
 
         val onSuccess = mock<Runnable>()
