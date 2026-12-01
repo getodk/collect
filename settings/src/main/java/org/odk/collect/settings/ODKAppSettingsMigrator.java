@@ -88,7 +88,7 @@ public class ODKAppSettingsMigrator implements SettingsMigrator {
                         .withValues("osmdroid", "openmap_usgs_topo")
                         .toPairs(KEY_BASEMAP_SOURCE, BASEMAP_SOURCE_USGS, KEY_USGS_MAP_STYLE, "topographic")
                         .withValues("osmdroid", "openmap_usgs_sat")
-                        .toPairs(KEY_BASEMAP_SOURCE, BASEMAP_SOURCE_USGS, KEY_USGS_MAP_STYLE, "hybrid")
+                        .toPairs(KEY_BASEMAP_SOURCE, BASEMAP_SOURCE_USGS, KEY_USGS_MAP_STYLE, "satellite")
                         .withValues("osmdroid", "openmap_usgs_img")
                         .toPairs(KEY_BASEMAP_SOURCE, BASEMAP_SOURCE_USGS, KEY_USGS_MAP_STYLE, "satellite")
 
@@ -130,7 +130,9 @@ public class ODKAppSettingsMigrator implements SettingsMigrator {
 
                 moveKey("default_completed").toPreferences(protectedSettings),
 
-                translateValue("stamen").toValue(BASEMAP_SOURCE_OSM).forKey(KEY_BASEMAP_SOURCE)
+                translateValue("stamen").toValue(BASEMAP_SOURCE_OSM).forKey(KEY_BASEMAP_SOURCE),
+
+                translateValue("hybrid").toValue("satellite").forKey(KEY_USGS_MAP_STYLE)
         );
     }
 

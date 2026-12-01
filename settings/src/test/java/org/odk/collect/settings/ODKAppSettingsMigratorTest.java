@@ -79,7 +79,7 @@ public class ODKAppSettingsMigratorTest {
 
         initSettings(unprotectedSettings, "map_sdk_behavior", "osmdroid", "map_basemap_behavior", "openmap_usgs_sat");
         runMigrations();
-        assertSettings(unprotectedSettings, "basemap_source", "usgs", "usgs_map_style", "hybrid");
+        assertSettings(unprotectedSettings, "basemap_source", "usgs", "usgs_map_style", "satellite");
 
         initSettings(unprotectedSettings, "map_sdk_behavior", "osmdroid", "map_basemap_behavior", "openmap_usgs_img");
         runMigrations();
@@ -396,6 +396,13 @@ public class ODKAppSettingsMigratorTest {
         initSettings(unprotectedSettings, "basemap_source", "stamen");
         runMigrations();
         assertSettings(unprotectedSettings, "basemap_source", ProjectKeys.BASEMAP_SOURCE_OSM);
+    }
+
+    @Test
+    public void migratesUsgsHybridToSatellite() {
+        initSettings(unprotectedSettings, "usgs_map_style", "hybrid");
+        runMigrations();
+        assertSettings(unprotectedSettings, "usgs_map_style", "satellite");
     }
 
     private void runMigrations() {
