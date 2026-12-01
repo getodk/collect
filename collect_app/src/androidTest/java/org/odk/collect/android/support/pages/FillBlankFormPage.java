@@ -20,12 +20,13 @@ import androidx.test.espresso.matcher.ViewMatchers;
 
 import org.odk.collect.android.R;
 import org.odk.collect.testshared.WaitFor;
+import org.odk.collect.strings.R.string;
 
 public class FillBlankFormPage extends Page<FillBlankFormPage> {
 
     @Override
     public FillBlankFormPage assertOnPage() {
-        assertToolbarTitle(org.odk.collect.strings.R.string.enter_data);
+        assertToolbarTitle(string.enter_data);
         return this;
     }
 
@@ -87,17 +88,26 @@ public class FillBlankFormPage extends Page<FillBlankFormPage> {
     }
 
     public FillBlankFormPage clickRefresh() {
-        onView(withId(R.id.menu_refresh)).perform(click());
+        return clickRefresh(false);
+    }
+
+    public FillBlankFormPage clickRefresh(boolean outOfSync) {
+        if (outOfSync) {
+            clickOnContentDescription(string.sync_out_of_sync);
+        } else {
+            clickOnContentDescription(string.sync);
+        }
+
         return this;
     }
 
     public FillBlankFormPage clickRefreshWithError() {
-        onView(withId(R.id.menu_refresh)).perform(click());
+        clickOnContentDescription(string.sync);
         return this;
     }
 
     public ServerAuthDialog clickRefreshWithAuthError() {
-        onView(withId(R.id.menu_refresh)).perform(click());
+        clickOnContentDescription(string.sync);
         return new ServerAuthDialog().assertOnPage();
     }
 
@@ -123,4 +133,9 @@ public class FillBlankFormPage extends Page<FillBlankFormPage> {
         assertText(org.odk.collect.strings.R.string.empty_list_of_blank_forms_title);
         return this;
     }
+
+   public FillBlankFormPage assertOutOfSync() {
+        assertContentDescriptionDisplayed(string.sync_out_of_sync);
+        return this;
+   }
 }

@@ -219,6 +219,9 @@
     <!-- Error displayed when something bad happens during updating widgets in a field-list group -->
     <string name="update_widgets_error">Failure trying to update values. This is generally because of incorrect usage of calculations in the form design.\n\nIf you keep having this problem, report it to the person who asked you to collect data.</string>
 
+    <string name="sync">Sync</string>
+    <string name="sync_out_of_sync">Out of sync</string>
+
     <!--
     ##############################################
     # FORM FEATURES
