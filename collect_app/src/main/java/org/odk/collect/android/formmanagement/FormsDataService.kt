@@ -290,21 +290,22 @@ class FormsDataService(
                     update(projectId)
                 }
 
-                finishSyncWithServer(projectId, null)
-            }
-        }
+                when (downloadFormListResult) {
+                    DownloadFormListResult.ERROR -> {
+                        notifier.onSync(FormSourceException.FetchError(), projectId)
+                        finishSyncWithServer(projectId, FormSourceException.FetchError())
+                    }
 
-        when (downloadFormListResult) {
-            DownloadFormListResult.ERROR -> {
-                notifier.onSync(FormSourceException.FetchError(), projectId)
-            }
+                    DownloadFormListResult.STOPPED -> {
+                        notifier.onSyncStopped(projectId)
+                        finishSyncWithServer(projectId, null)
+                    }
 
-            DownloadFormListResult.STOPPED -> {
-                notifier.onSyncStopped(projectId)
-            }
-
-            DownloadFormListResult.SUCCESS, DownloadFormListResult.BLOCKED -> {
-                notifier.onSync(null, projectId)
+                    DownloadFormListResult.SUCCESS, DownloadFormListResult.BLOCKED -> {
+                        notifier.onSync(null, projectId)
+                        finishSyncWithServer(projectId, null)
+                    }
+                }
             }
         }
     }

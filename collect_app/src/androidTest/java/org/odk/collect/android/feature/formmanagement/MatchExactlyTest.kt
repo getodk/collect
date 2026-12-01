@@ -143,7 +143,7 @@ class MatchExactlyTest {
             .fillUsername("Klay")
             .fillPassword("Thompson")
             .clickOK(FillBlankFormPage())
-            .clickRefresh()
+            .clickRefresh(true)
             .assertText("One Question")
     }
 
@@ -184,14 +184,17 @@ class MatchExactlyTest {
     }
 
     @Test
-    fun whenMatchExactlyEnabled_andThereIsAnErrorFetchingList_showsNotification_andClickingNotification_returnsToApp() {
+    fun whenMatchExactlyEnabled_andThereIsAnErrorFetchingList_showsErrorAndNotification_andClickingNotification_returnsToApp() {
         testDependencies.server.alwaysReturnError()
 
-        rule.startAtMainMenu()
+        val fillBlankFormPage = rule.startAtMainMenu()
             .setServer(testDependencies.server.url)
             .enableMatchExactly()
-
-        testDependencies.scheduler.runDeferredTasks()
+            .also {
+                testDependencies.scheduler.runDeferredTasks()
+            }
+            .clickFillBlankForm()
+            .assertOutOfSync()
 
         notificationDrawerRule
             .open()
@@ -199,12 +202,12 @@ class MatchExactlyTest {
             .clickNotification(
                 "ODK Collect",
                 "Form update failed",
-                MainMenuPage()
+                fillBlankFormPage
             )
     }
 
     @Test
-    fun whenMatchExactlyEnabled_andThereIsAnErrorDownloadingAForm_showsNotification_andClickingNotification_returnsToApp() {
+    fun whenMatchExactlyEnabled_andThereIsAnErrorDownloadingAForm_showsErrorAndNotification_andClickingNotification_returnsToApp() {
         testDependencies.server.errorOnFetchingForms()
         testDependencies.server.addForm(
             "One Question Updated",
@@ -213,11 +216,14 @@ class MatchExactlyTest {
             "one-question-updated.xml"
         )
 
-        rule.startAtMainMenu()
+        val fillBlankFormPage = rule.startAtMainMenu()
             .setServer(testDependencies.server.url)
             .enableMatchExactly()
-
-        testDependencies.scheduler.runDeferredTasks()
+            .also {
+                testDependencies.scheduler.runDeferredTasks()
+            }
+            .clickFillBlankForm()
+            .assertOutOfSync()
 
         notificationDrawerRule
             .open()
@@ -225,7 +231,7 @@ class MatchExactlyTest {
             .clickNotification(
                 "ODK Collect",
                 "Form update failed",
-                MainMenuPage()
+                fillBlankFormPage
             )
     }
 
