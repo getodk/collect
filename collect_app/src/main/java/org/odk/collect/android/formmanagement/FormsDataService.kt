@@ -20,6 +20,7 @@ import org.odk.collect.projects.ProjectDependencyFactory
 import org.odk.collect.settings.keys.ProjectKeys
 import org.odk.collect.shared.TempFiles
 import org.odk.collect.shared.result.Result
+import org.odk.collect.shared.result.onError
 import java.util.function.Supplier
 
 class FormsDataService(
@@ -284,24 +285,29 @@ class FormsDataService(
 
                 val formProcessingQueue =
                     projectDependencyModuleFactory.create(projectId).formProcessingQueue
+
+                var errorProcessing = false
                 formProcessingQueue.consume { formDownloads ->
                     val formDownloader = formDownloader(projectDependencies, clock)
-                    formDownloads.forEach { formDownloader.processForm(it) }
+                    formDownloads.forEach {
+                        formDownloader.processForm(it).onError { errorProcessing = true }
+                    }
+
                     update(projectId)
                 }
 
-                when (downloadFormListResult) {
-                    DownloadFormListResult.ERROR -> {
+                when {
+                    downloadFormListResult == DownloadFormListResult.ERROR || errorProcessing -> {
                         notifier.onSync(FormSourceException.FetchError(), projectId)
                         finishSyncWithServer(projectId, FormSourceException.FetchError())
                     }
 
-                    DownloadFormListResult.STOPPED -> {
+                    downloadFormListResult == DownloadFormListResult.STOPPED -> {
                         notifier.onSyncStopped(projectId)
                         finishSyncWithServer(projectId, null)
                     }
 
-                    DownloadFormListResult.SUCCESS, DownloadFormListResult.BLOCKED -> {
+                    downloadFormListResult == DownloadFormListResult.SUCCESS || downloadFormListResult == DownloadFormListResult.BLOCKED -> {
                         notifier.onSync(null, projectId)
                         finishSyncWithServer(projectId, null)
                     }
