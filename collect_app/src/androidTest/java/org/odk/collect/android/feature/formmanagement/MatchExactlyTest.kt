@@ -236,6 +236,29 @@ class MatchExactlyTest {
     }
 
     @Test
+    fun whenMatchExactlyEnabled_andThereIsAnErrorProcessingAForm_showsErrorAndNotification_andClickingNotification_returnsToApp() {
+        testDependencies.server.addForm("Bad form", "bad-form", "version", "bad-form.xml")
+
+        val fillBlankFormPage = rule.startAtMainMenu()
+            .setServer(testDependencies.server.url)
+            .enableMatchExactly()
+            .also {
+                testDependencies.scheduler.runDeferredTasks()
+            }
+            .clickFillBlankForm()
+            .assertOutOfSync()
+
+        notificationDrawerRule
+            .open()
+            .assertNotification("ODK Collect", "Form update failed", "Demo project")
+            .clickNotification(
+                "ODK Collect",
+                "Form update failed",
+                fillBlankFormPage
+            )
+    }
+
+    @Test
     fun whenMatchExactlyEnabled_hidesGetBlankFormsAndDeleteBlankForms() {
         rule.startAtMainMenu()
             .enableMatchExactly()
