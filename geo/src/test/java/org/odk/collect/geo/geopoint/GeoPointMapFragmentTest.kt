@@ -81,7 +81,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `returns point from first location fix`() {
-        val scenario = launcherRule.launchInContainer { GeoPointMapFragment() }
+        val scenario = launcherRule.launchInContainer { GeoPointMapFragment(draggable = false) }
 
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPointMapFragment.REQUEST_GEOPOINT, resultListener)
@@ -268,7 +268,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `clicking clear clears marker`() {
-        launcherRule.launchInContainer { GeoPointMapFragment() }
+        launcherRule.launchInContainer { GeoPointMapFragment(draggable = false) }
 
         val location = Location(2.0, 2.0, accuracy = 5.2f)
         locationTracker.currentLocation = location
