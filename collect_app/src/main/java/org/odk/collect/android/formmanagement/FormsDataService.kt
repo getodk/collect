@@ -225,7 +225,9 @@ class FormsDataService(
         val formProcessingQueue = projectDependencies.formProcessingQueue
         return formProcessingQueue.set {
             if (hasLock) {
-                try {
+                syncing.set(projectId, true)
+
+                val result = try {
                     val formsRepository = projectDependencies.formsRepository
                     val instancesRepository = projectDependencies.instancesRepository
                     val formList = ServerFormUseCases.fetchFormDetails(
@@ -271,6 +273,9 @@ class FormsDataService(
                         DownloadFormListResult.ERROR
                     }
                 }
+
+                syncing.set(projectId, false)
+                result
             } else {
                 DownloadFormListResult.BLOCKED
             }
