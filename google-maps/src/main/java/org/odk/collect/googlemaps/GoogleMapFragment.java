@@ -100,7 +100,6 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
     SettingsProvider settingsProvider;
 
     private GoogleMap map;
-    private TapRecorder tapRecorder;
     private MapScaleView scaleView;
     private ReadyListener readyListener;
     private ErrorListener errorListener;
@@ -129,7 +128,6 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         View view = inflater.inflate(R.layout.map_layout, container, false);
 
         scaleView = view.findViewById(R.id.scale_view);
-        tapRecorder = view.findViewById(R.id.tap_recorder);
 
         SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.map);
         mapFragment.getMapAsync((GoogleMap googleMap) -> {
@@ -422,6 +420,7 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
     }
 
     private LatLng getTapLocation(Marker marker) {
+        TapRecorder tapRecorder = requireView().findViewById(R.id.tap_recorder);
         Point tap = tapRecorder.consumeLastTap();
         if (tap != null) {
             return map.getProjection().fromScreenLocation(tap);
