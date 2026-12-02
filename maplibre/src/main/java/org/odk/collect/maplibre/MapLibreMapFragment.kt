@@ -27,8 +27,11 @@ import org.maplibre.android.plugins.annotation.Symbol
 import org.maplibre.android.plugins.annotation.SymbolManager
 import org.maplibre.android.plugins.scalebar.ScaleBarOptions
 import org.maplibre.android.plugins.scalebar.ScaleBarPlugin
+import org.maplibre.android.style.layers.BackgroundLayer
 import org.maplibre.android.style.layers.Layer
 import org.maplibre.android.style.layers.Property
+import org.maplibre.android.style.layers.PropertyFactory.visibility
+import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.layers.TransitionOptions
 import org.maplibre.android.style.sources.Source
 import org.odk.collect.maps.MapFragment
@@ -54,6 +57,8 @@ import org.odk.collect.shared.injection.Keys
 import org.odk.collect.shared.settings.Settings
 import java.io.File
 import javax.inject.Inject
+
+private const val LABELS_ANCHOR_LAYER_ID = "labels_anchor"
 
 class MapLibreMapFragment(private val configuration: Configuration) :
     MapViewModelMapFragment(),
@@ -85,7 +90,6 @@ class MapLibreMapFragment(private val configuration: Configuration) :
     private var featureDragEndListener: FeatureListener? = null
     private val referenceLayersServer = ReferenceLayersServer()
     private var referenceLayerFile: File? = null
-    private var basemapTopLayer: String? = null
     private var awaitingRemoteStyle = false
 
     private val scaleListener = object : MapLibreMap.OnScaleListener {
@@ -262,7 +266,6 @@ class MapLibreMapFragment(private val configuration: Configuration) :
         when (val uri = configuration.basemapUri(style)) {
             is BasemapUri.Raster -> {
                 map?.setStyle(configuration.rasterBasemapStyle(style, keys)) {
-                    basemapTopLayer = "basemap_layer"
                     onStyleLoaded(it)
                 }
             }
@@ -278,7 +281,6 @@ class MapLibreMapFragment(private val configuration: Configuration) :
 
         map?.setStyle(styleUri) {
             awaitingRemoteStyle = false
-            basemapTopLayer = it.layers.lastOrNull()?.id
             onStyleLoaded(it)
         }
     }
@@ -287,7 +289,6 @@ class MapLibreMapFragment(private val configuration: Configuration) :
         awaitingRemoteStyle = false
 
         map?.setStyle(Style.Builder()) {
-            basemapTopLayer = null
             onStyleLoaded(it)
         }
     }
@@ -297,6 +298,8 @@ class MapLibreMapFragment(private val configuration: Configuration) :
         style.transition = TransitionOptions(style.transition.duration, style.transition.delay, false)
 
         styleIcons.onStyleLoaded(style)
+        addLabelsAnchor(style)
+        loadReferenceOverlay(style)
 
         if (!annotationManagersCreated) {
             val map = this.map ?: return
@@ -306,7 +309,7 @@ class MapLibreMapFragment(private val configuration: Configuration) :
                 iconIgnorePlacement = true
                 addDragListener(symbolDragListener)
             }
-            val lineManager = LineManager(mapView, map, style, symbolManager.layerId, null).apply {
+            val lineManager = LineManager(mapView, map, style, LABELS_ANCHOR_LAYER_ID, null).apply {
                 setLineCap(Property.LINE_CAP_ROUND)
             }
             val fillManager = FillManager(mapView, map, style, lineManager.layerId, null)
@@ -334,8 +337,6 @@ class MapLibreMapFragment(private val configuration: Configuration) :
                 mapReadyListener?.onReady(this)
             }
         }
-
-        loadReferenceOverlay()
     }
 
     override fun getCenter(): MapPoint {
@@ -649,17 +650,28 @@ class MapLibreMapFragment(private val configuration: Configuration) :
         }
     }
 
-    private fun loadReferenceOverlay() {
-        referenceLayerFile?.let {
-            val (source, layers) = referenceLayersServer.sourceAndLayers(it) ?: return
+    /**
+     * Adds an empty layer just below the basemap's labels. Our lines, polygons and reference
+     * layers are added below it, so the labels stay on top of them like in Google Maps.
+     */
+    private fun addLabelsAnchor(style: Style) {
+        val anchor = BackgroundLayer(LABELS_ANCHOR_LAYER_ID).withProperties(visibility(Property.NONE))
+        getLabelLayers(style).firstOrNull()?.let { style.addLayerBelow(anchor, it.id) } ?: style.addLayer(anchor)
+    }
+
+    private fun loadReferenceOverlay(style: Style) {
+        referenceLayerFile?.let { file ->
+            val (source, layers) = referenceLayersServer.sourceAndLayers(file) ?: return
             addOverlaySource(source)
-            layers.forEach { addOverlayLayer(it) }
+            layers.forEach { style.addLayerBelow(it, LABELS_ANCHOR_LAYER_ID) }
+
+            // Labels are hidden so they aren't drawn on top of the reference layer (same as GoogleMapFragment)
+            getLabelLayers(style).forEach { it.setProperties(visibility(Property.NONE)) }
         }
     }
 
-    private fun addOverlayLayer(layer: Layer) {
-        val style = map?.style ?: return
-        basemapTopLayer?.let { style.addLayerAbove(layer, it) } ?: style.addLayerAt(layer, 0)
+    private fun getLabelLayers(style: Style): List<Layer> {
+        return style.layers.takeLastWhile { it is SymbolLayer }
     }
 
     private fun addOverlaySource(source: Source) {
