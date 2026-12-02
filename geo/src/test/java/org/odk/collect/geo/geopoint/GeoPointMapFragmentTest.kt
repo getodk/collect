@@ -100,6 +100,21 @@ class GeoPointMapFragmentTest {
     }
 
     @Test
+    fun `does not return point from first location fix when draggable`() {
+        val scenario = launcherRule.launchInContainer { GeoPointMapFragment(draggable = true) }
+
+        val resultListener = FragmentResultRecorder()
+        scenario.setFragmentResultListener(GeoPointMapFragment.REQUEST_GEOPOINT, resultListener)
+
+        locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
+
+        EspressoInteractions.clickOn(withContentDescription(string.save))
+        val result = resultListener.getAll().last()
+        assertThat(result.first, equalTo(GeoPointMapFragment.REQUEST_GEOPOINT))
+        assertThat(result.second.getString(GeoPointMapFragment.RESULT_GEOPOINT), nullValue())
+    }
+
+    @Test
     fun `shows marker at first location fix`() {
         launcherRule.launchInContainer {
             GeoPointMapFragment(null, false, false, false)
@@ -113,6 +128,17 @@ class GeoPointMapFragmentTest {
             .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
         assertThat(markers.size, equalTo(1))
         assertThat(markers[0].point, equalTo(firstLocation.toMapPoint()))
+    }
+
+    @Test
+    fun `does not show marker at first location fix when draggable`() {
+        launcherRule.launchInContainer { GeoPointMapFragment(draggable = true) }
+
+        locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
+
+        val markers = map.getMarkers()
+            .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
+        assertThat(markers.size, equalTo(0))
     }
 
     @Test
