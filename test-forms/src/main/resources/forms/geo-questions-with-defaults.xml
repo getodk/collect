@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml"
+    xmlns:jr="http://openrosa.org/javarosa"
+    xmlns="http://www.w3.org/2002/xforms">
+    <h:head>
+        <h:title>Geo questions with defaults</h:title>
+        <model>
+            <instance>
+                <data id="geo-questions-with-defaults">
+                    <point>10.0 20.0 0.0 0.0</point>
+                    <trace>10.0 20.0 0.0 0.0;11.0 21.0 0.0 0.0</trace>
+                    <shape>10.0 20.0 0.0 0.0;11.0 21.0 0.0 0.0;12.0 20.0 0.0 0.0;10.0 20.0 0.0 0.0</shape>
+                    <meta>
+                        <instanceID />
+                    </meta>
+                </data>
+            </instance>
+            <bind nodeset="/data/point" type="geopoint" />
+            <bind nodeset="/data/trace" type="geotrace" />
+            <bind nodeset="/data/shape" type="geoshape" />
+            <bind nodeset="/data/meta/instanceID" readonly="true()" type="string"
+                jr:preload="uid" />
+        </model>
+    </h:head>
+    <h:body>
+        <input ref="/data/point" appearance="maps">
+            <label>Point</label>
+        </input>
+        <input ref="/data/trace">
+            <label>Trace</label>
+        </input>
+        <input ref="/data/shape">
+            <label>Shape</label>
+        </input>
+    </h:body>
+</h:html>
