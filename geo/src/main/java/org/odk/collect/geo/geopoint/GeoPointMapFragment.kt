@@ -302,10 +302,6 @@ class GeoPointMapFragment(
     }
 
     private fun onLocationChanged(point: MapPoint?) {
-        if (setClear) {
-            placeMarkerButton!!.isEnabled = true
-        }
-
         if (point != null) {
             enableZoomButton()
 
