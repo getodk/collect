@@ -309,10 +309,10 @@ class GeoPointMapFragment(
         if (point != null) {
             enableZoomButton()
 
-            if (!geoPointViewModel.hasGeoPoint() && !setClear) {
+            if (!draggable && !geoPointViewModel.hasGeoPoint() && !setClear) {
                 geoPointViewModel.place(point)
-                placeMarkerButton!!.isEnabled = true
             }
+            placeMarkerButton!!.isEnabled = !readOnly && !isPointLocked
 
             locationStatus!!.accuracy = Improving(point.accuracy.toFloat())
         }
