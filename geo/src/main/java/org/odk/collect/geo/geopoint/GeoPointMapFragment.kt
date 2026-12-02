@@ -279,7 +279,7 @@ class GeoPointMapFragment(
             locationTracker,
             currentLocationDelegate,
             retainMockAccuracy
-        ) { mapPoint: MapPoint? ->
+        ) { mapPoint: MapPoint ->
             onLocationChanged(mapPoint)
         }
 
@@ -301,17 +301,15 @@ class GeoPointMapFragment(
         clearButton!!.isEnabled = state.getBoolean(CLEAR_BUTTON_ENABLED_KEY, false)
     }
 
-    private fun onLocationChanged(point: MapPoint?) {
-        if (point != null) {
-            enableZoomButton()
+    private fun onLocationChanged(point: MapPoint) {
+        enableZoomButton()
 
-            if (!draggable && !geoPointViewModel.hasGeoPoint() && !setClear) {
-                geoPointViewModel.place(point)
-            }
-            placeMarkerButton!!.isEnabled = !readOnly && !isPointLocked
-
-            locationStatus!!.accuracy = Improving(point.accuracy.toFloat())
+        if (!draggable && !geoPointViewModel.hasGeoPoint() && !setClear) {
+            geoPointViewModel.place(point)
         }
+        placeMarkerButton!!.isEnabled = !readOnly && !isPointLocked
+
+        locationStatus!!.accuracy = Improving(point.accuracy.toFloat())
     }
 
     private fun formatResult(point: MapPoint): String {
