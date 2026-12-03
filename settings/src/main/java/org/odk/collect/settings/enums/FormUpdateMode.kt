@@ -20,8 +20,8 @@ enum class FormUpdateMode(val value: String) {
         }
 
         @JvmStatic
-        fun allValues(): Set<String> {
-            return entries.map { it.value }.toSet()
+        fun allValues(): List<String> {
+            return entries.map { it.value }.toList()
         }
     }
 }
