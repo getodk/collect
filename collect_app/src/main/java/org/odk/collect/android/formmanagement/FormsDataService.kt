@@ -72,14 +72,11 @@ class FormsDataService(
         val projectDependencies = projectDependencyModuleFactory.create(projectId)
         projectDependencies.formsLock.withLock { acquiredLock ->
             if (acquiredLock) {
-                startSync(projectId)
-
                 if (projectDependencies.generalSettings.getFormUpdateMode() != FormUpdateMode.MATCH_EXACTLY) {
                     syncWithStorage(projectId)
                 }
 
                 update(projectId)
-                finishSyncWithStorage(projectId)
             }
         }
     }
