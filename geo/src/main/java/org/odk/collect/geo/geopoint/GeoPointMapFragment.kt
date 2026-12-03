@@ -297,7 +297,7 @@ class GeoPointMapFragment(
 
     private fun restoreFromInstanceState(state: Bundle) {
         setClear = state.getBoolean(SET_CLEAR_KEY, false)
-        isPointLocked = state.getBoolean(IS_POINT_LOCKED_KEY, false)
+        isPointLocked = state.getBoolean(IS_POINT_LOCKED_KEY, isPointLocked)
 
         placeMarkerButton!!.isEnabled = state.getBoolean(PLACE_MARKER_BUTTON_ENABLED_KEY, false)
         zoomButton!!.isEnabled = state.getBoolean(ZOOM_BUTTON_ENABLED_KEY, false)

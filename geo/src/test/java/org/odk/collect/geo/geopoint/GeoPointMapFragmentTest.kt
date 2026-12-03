@@ -286,6 +286,23 @@ class GeoPointMapFragmentTest {
     }
 
     @Test
+    fun `does not allow editing input point when recreated before map is ready`() {
+        val notReadyMap = FakeMapFragment(ready = false)
+        overrideDependencies(notReadyMap)
+
+        val inputPoint = MapPoint(1.0, 2.0)
+        val scenario = launcherRule.launchInContainer { GeoPointMapFragment(inputPoint, draggable = true) }
+        scenario.recreate()
+        notReadyMap.ready()
+
+        notReadyMap.longPress(MapPoint(5.0, 6.0))
+
+        val markers = notReadyMap.getMarkers()
+        assertThat(markers.size, equalTo(1))
+        assertThat(markers[0].point, equalTo(inputPoint))
+    }
+
+    @Test
     fun `does not show accuracy status when there is an input point`() {
         launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(0.0, 0.0)) }
 
