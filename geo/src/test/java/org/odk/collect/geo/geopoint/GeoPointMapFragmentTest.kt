@@ -235,8 +235,8 @@ class GeoPointMapFragmentTest {
         assertThat(map.getMarkers().size, equalTo(2))
 
         val destination = MapPoint(2.0, 3.0)
-        map.dragMarker(1, destination)
-        assertThat(map.getMarkers()[1].point, equalTo(destination))
+        map.dragMarker(getPointMarkers().single(), destination)
+        assertThat(getPointMarkers().single().point, equalTo(destination))
 
         EspressoInteractions.clickOn(withContentDescription(string.save))
         val result = resultListener.getAll().last()
@@ -253,7 +253,7 @@ class GeoPointMapFragmentTest {
 
         val location = Location(1.0, 2.0, 3.0, 4.0f)
         locationTracker.currentLocation = location
-        map.dragMarker(1, MapPoint(5.0, 6.0))
+        map.dragMarker(getPointMarkers().single(), MapPoint(5.0, 6.0))
 
         val markers = getPointMarkers()
         assertThat(markers.size, equalTo(1))
@@ -278,7 +278,7 @@ class GeoPointMapFragmentTest {
         val inputPoint = MapPoint(1.0, 2.0)
         launcherRule.launchInContainer { GeoPointMapFragment(inputPoint, draggable = true) }
 
-        map.dragMarker(0, MapPoint(5.0, 6.0))
+        map.dragMarker(getPointMarkers().single(), MapPoint(5.0, 6.0))
 
         val markers = map.getMarkers()
         assertThat(markers.size, equalTo(1))

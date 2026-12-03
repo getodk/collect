@@ -287,8 +287,8 @@ class FakeMapFragment(private val ready: Boolean = false) : Fragment(), MapFragm
         dragListener?.onFeature(featureId)
     }
 
-    fun dragMarker(index: Int, destination: MapPoint) {
-        val featureId = featureIds[index]
+    fun dragMarker(marker: MarkerDescription, destination: MapPoint) {
+        val featureId = markers.entries.first { it.value == marker }.key
         if (!markers[featureId]!!.isDraggable) {
             return
         }
