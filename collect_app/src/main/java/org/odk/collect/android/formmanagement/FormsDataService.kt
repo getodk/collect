@@ -17,6 +17,8 @@ import org.odk.collect.androidshared.data.DataService
 import org.odk.collect.forms.Form
 import org.odk.collect.forms.FormSourceException
 import org.odk.collect.projects.ProjectDependencyFactory
+import org.odk.collect.settings.enums.FormUpdateMode
+import org.odk.collect.settings.enums.getFormUpdateMode
 import org.odk.collect.settings.keys.ProjectKeys
 import org.odk.collect.shared.TempFiles
 import org.odk.collect.shared.result.Result
@@ -71,7 +73,11 @@ class FormsDataService(
         projectDependencies.formsLock.withLock { acquiredLock ->
             if (acquiredLock) {
                 startSync(projectId)
-                syncWithStorage(projectId)
+
+                if (projectDependencies.generalSettings.getFormUpdateMode() != FormUpdateMode.MATCH_EXACTLY) {
+                    syncWithStorage(projectId)
+                }
+
                 update(projectId)
                 finishSyncWithStorage(projectId)
             }
@@ -156,8 +162,6 @@ class FormsDataService(
         return projectDependencies.formsLock.withLock { acquiredLock ->
             if (acquiredLock) {
                 startSync(projectId)
-                syncWithStorage(projectId)
-
                 val exception = try {
                     val formsRepository = projectDependencies.formsRepository
                     val instancesRepository = projectDependencies.instancesRepository
