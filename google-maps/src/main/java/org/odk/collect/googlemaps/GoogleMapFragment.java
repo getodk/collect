@@ -20,6 +20,7 @@ import static org.odk.collect.maps.traces.TraceDescriptionKt.getMarkersForPoints
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Point;
 import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
@@ -409,13 +410,23 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
             if (featureClickListener != null && markerFeature.getSecond().isClickable()) {
                 featureClickListener.onFeature(markerFeature.getFirst());
             } else {
-                onMapClick(marker.getPosition());
+                onMapClick(getTapLocation(marker));
             }
         } else {
-            onMapClick(marker.getPosition());
+            onMapClick(getTapLocation(marker));
         }
 
         return true;  // consume the event (no default zoom and popup behaviour)
+    }
+
+    private LatLng getTapLocation(Marker marker) {
+        TapRecorder tapRecorder = requireView().findViewById(R.id.tap_recorder);
+        Point tap = tapRecorder.consumeLastTap();
+        if (tap != null) {
+            return map.getProjection().fromScreenLocation(tap);
+        } else {
+            return marker.getPosition();
+        }
     }
 
     @Override
