@@ -40,6 +40,7 @@ import org.odk.collect.maps.MapFragmentFactory
 import org.odk.collect.maps.MapPoint
 import org.odk.collect.maps.circles.CurrentLocationDelegate
 import org.odk.collect.maps.layers.ReferenceLayerRepository
+import org.odk.collect.maps.markers.MarkerDescription
 import org.odk.collect.material.MaterialProgressDialogFragment
 import org.odk.collect.settings.InMemSettingsProvider
 import org.odk.collect.settings.SettingsProvider
@@ -122,8 +123,7 @@ class GeoPointMapFragmentTest {
         locationTracker.currentLocation = firstLocation
         locationTracker.currentLocation = Location(5.0, 6.0, 7.0, 8.0f)
 
-        val markers = map.getMarkers()
-            .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
+        val markers = getPointMarkers()
         assertThat(markers.size, equalTo(1))
         assertThat(markers[0].point, equalTo(firstLocation.toMapPoint()))
     }
@@ -134,8 +134,7 @@ class GeoPointMapFragmentTest {
 
         locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
 
-        val markers = map.getMarkers()
-            .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
+        val markers = getPointMarkers()
         assertThat(markers.size, equalTo(0))
     }
 
@@ -156,8 +155,7 @@ class GeoPointMapFragmentTest {
         val point = MapPoint(5.0, 6.0)
         map.longPress(point)
 
-        val markers = map.getMarkers()
-            .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
+        val markers = getPointMarkers()
         assertThat(markers.size, equalTo(1))
         assertThat(markers[0].point, equalTo(point))
     }
@@ -168,8 +166,7 @@ class GeoPointMapFragmentTest {
 
         map.longPress(MapPoint(5.0, 6.0))
 
-        val markers = map.getMarkers()
-            .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
+        val markers = getPointMarkers()
         assertThat(markers.size, equalTo(0))
     }
 
@@ -179,8 +176,7 @@ class GeoPointMapFragmentTest {
 
         map.longPress(MapPoint(5.0, 6.0))
 
-        val markers = map.getMarkers()
-            .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
+        val markers = getPointMarkers()
         assertThat(markers.size, equalTo(0))
     }
 
@@ -191,8 +187,7 @@ class GeoPointMapFragmentTest {
 
         map.longPress(MapPoint(5.0, 6.0))
 
-        val markers = map.getMarkers()
-            .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
+        val markers = getPointMarkers()
         assertThat(markers.size, equalTo(1))
         assertThat(markers[0].point, equalTo(inputPoint))
     }
@@ -205,8 +200,7 @@ class GeoPointMapFragmentTest {
         val point = MapPoint(5.0, 6.0)
         map.longPress(point)
 
-        val markers = map.getMarkers()
-            .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
+        val markers = getPointMarkers()
         assertThat(markers.size, equalTo(1))
         assertThat(markers[0].point, equalTo(point))
     }
@@ -221,8 +215,7 @@ class GeoPointMapFragmentTest {
 
         EspressoInteractions.clickOn(withContentDescription(string.record_geopoint))
 
-        val markers = map.getMarkers()
-            .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
+        val markers = getPointMarkers()
         assertThat(markers.size, equalTo(1))
         assertThat(markers[0].point, equalTo(secondLocation.toMapPoint()))
 
@@ -262,8 +255,7 @@ class GeoPointMapFragmentTest {
         locationTracker.currentLocation = location
         map.dragMarker(1, MapPoint(5.0, 6.0))
 
-        val markers = map.getMarkers()
-            .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
+        val markers = getPointMarkers()
         assertThat(markers.size, equalTo(1))
         assertThat(markers[0].point, equalTo(location.toMapPoint()))
     }
@@ -373,8 +365,7 @@ class GeoPointMapFragmentTest {
         EspressoInteractions.clickOn(withContentDescription(string.clear))
         locationTracker.currentLocation = Location(5.0, 6.0, 7.0, 8.0f)
 
-        val markers = map.getMarkers()
-            .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
+        val markers = getPointMarkers()
         assertThat(markers.size, equalTo(0))
     }
 
@@ -477,6 +468,11 @@ class GeoPointMapFragmentTest {
         map.setCenter(center)
         scenario.recreate()
         assertThat(map.getCenter(), equalTo(center))
+    }
+
+    private fun getPointMarkers(): List<MarkerDescription> {
+        return map.getMarkers()
+            .filter { it.iconDescription != CurrentLocationDelegate.ICON_DESCRIPTION }
     }
 
     private fun overrideDependencies(mapFragment: MapFragment) {
