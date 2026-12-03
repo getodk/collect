@@ -58,8 +58,6 @@ import org.odk.collect.shared.settings.Settings
 import java.io.File
 import javax.inject.Inject
 
-private const val LABELS_ANCHOR_LAYER_ID = "labels_anchor"
-
 class MapLibreMapFragment(private val configuration: Configuration) :
     MapViewModelMapFragment(),
     OnMapClickListener,
@@ -707,5 +705,9 @@ class MapLibreMapFragment(private val configuration: Configuration) :
         if (::mapView.isInitialized) {
             mapView.onLowMemory()
         }
+    }
+
+    private companion object {
+        const val LABELS_ANCHOR_LAYER_ID = "labels_anchor"
     }
 }
