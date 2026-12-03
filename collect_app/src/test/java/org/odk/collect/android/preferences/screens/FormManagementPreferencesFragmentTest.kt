@@ -77,7 +77,7 @@ class FormManagementPreferencesFragmentTest {
 
     @Test
     fun `When 'Manual Updates' enabled disables prefs`() {
-        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.MANUAL.getValue(context))
+        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.MANUAL.value)
         val scenario = launcherRule.launch(FormManagementPreferencesFragment::class.java)
         scenario.onFragment { f: FormManagementPreferencesFragment ->
             assertThat(
@@ -93,7 +93,7 @@ class FormManagementPreferencesFragmentTest {
 
     @Test
     fun `When 'Previously Downloaded Only 'enabled disables prefs`() {
-        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.PREVIOUSLY_DOWNLOADED_ONLY.getValue(context))
+        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.PREVIOUSLY_DOWNLOADED_ONLY.value)
         val scenario = launcherRule.launch(FormManagementPreferencesFragment::class.java)
         scenario.onFragment { f: FormManagementPreferencesFragment ->
             assertThat(
@@ -109,7 +109,7 @@ class FormManagementPreferencesFragmentTest {
 
     @Test
     fun `When 'Match Exactly' enabled disables prefs`() {
-        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.MATCH_EXACTLY.getValue(context))
+        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.MATCH_EXACTLY.value)
         val scenario = launcherRule.launch(FormManagementPreferencesFragment::class.java)
         scenario.onFragment { f: FormManagementPreferencesFragment ->
             assertThat(
@@ -125,7 +125,7 @@ class FormManagementPreferencesFragmentTest {
 
     @Test
     fun `When 'Match Exactly' enabled and 'Automatic Download' disabled shows 'Automatic Download' as checked`() {
-        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.MATCH_EXACTLY.getValue(context))
+        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.MATCH_EXACTLY.value)
         generalSettings.save(ProjectKeys.KEY_AUTOMATIC_UPDATE, false)
         val scenario = launcherRule.launch(FormManagementPreferencesFragment::class.java)
         scenario.onFragment { f: FormManagementPreferencesFragment ->
@@ -140,7 +140,7 @@ class FormManagementPreferencesFragmentTest {
 
     @Test
     fun `When 'Manual Updates' enabled and 'Automatic Download' enabled shows 'Automatic Download' as not checked`() {
-        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.MANUAL.getValue(context))
+        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.MANUAL.value)
         generalSettings.save(ProjectKeys.KEY_AUTOMATIC_UPDATE, true)
         val scenario = launcherRule.launch(FormManagementPreferencesFragment::class.java)
         scenario.onFragment { f: FormManagementPreferencesFragment ->
@@ -155,12 +155,12 @@ class FormManagementPreferencesFragmentTest {
 
     @Test
     fun `When 'Manual Updates' enabled and 'Automatic Download' disabled setting to 'Previously Downloaded' resets 'Automatic Download'`() {
-        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.MANUAL.getValue(context))
+        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.MANUAL.value)
         generalSettings.save(ProjectKeys.KEY_AUTOMATIC_UPDATE, false)
         val scenario = launcherRule.launch(FormManagementPreferencesFragment::class.java)
         scenario.onFragment { f: FormManagementPreferencesFragment ->
             val updateMode = f.findPreference<ListPreference>(ProjectKeys.KEY_FORM_UPDATE_MODE)
-            updateMode!!.value = FormUpdateMode.PREVIOUSLY_DOWNLOADED_ONLY.getValue(context)
+            updateMode!!.value = FormUpdateMode.PREVIOUSLY_DOWNLOADED_ONLY.value
             Shadows.shadowOf(Looper.getMainLooper()).idle()
             val automaticDownload = f.findPreference<CheckBoxPreference>(ProjectKeys.KEY_AUTOMATIC_UPDATE)
             assertThat(automaticDownload!!.isChecked, `is`(false))
@@ -182,9 +182,9 @@ class FormManagementPreferencesFragmentTest {
             assertThat(f.findPreference<Preference>(ProjectKeys.KEY_PERIODIC_FORM_UPDATES_CHECK)!!.isVisible, `is`(false))
             assertThat(f.findPreference<Preference>(ProjectKeys.KEY_AUTOMATIC_UPDATE)!!.isVisible, `is`(false))
             val updateMode = f.findPreference<ListPreference>(ProjectKeys.KEY_FORM_UPDATE_MODE)
-            updateMode!!.value = FormUpdateMode.PREVIOUSLY_DOWNLOADED_ONLY.getValue(context)
-            updateMode.value = FormUpdateMode.MATCH_EXACTLY.getValue(context)
-            updateMode.value = FormUpdateMode.MANUAL.getValue(context)
+            updateMode!!.value = FormUpdateMode.PREVIOUSLY_DOWNLOADED_ONLY.value
+            updateMode.value = FormUpdateMode.MATCH_EXACTLY.value
+            updateMode.value = FormUpdateMode.MANUAL.value
         }
     }
 

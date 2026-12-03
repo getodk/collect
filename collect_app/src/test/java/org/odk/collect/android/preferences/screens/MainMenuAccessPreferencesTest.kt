@@ -292,7 +292,7 @@ class MainMenuAccessPreferencesTest {
 
     @Test
     fun `When match exactly enabled shows the Get Blank Form option as unchecked and disabled`() {
-        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.MATCH_EXACTLY.getValue(context))
+        generalSettings.save(ProjectKeys.KEY_FORM_UPDATE_MODE, FormUpdateMode.MATCH_EXACTLY.value)
 
         val scenario = launcherRule.launch(MainMenuAccessPreferencesFragment::class.java)
 
