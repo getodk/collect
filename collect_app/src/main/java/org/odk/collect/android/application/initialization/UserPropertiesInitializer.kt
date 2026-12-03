@@ -59,7 +59,7 @@ class UserPropertiesInitializer(
         val formUpdateMode = settings.getString(ProjectKeys.KEY_FORM_UPDATE_MODE)
 
         val notUsingDefaultServer = serverUrl != Defaults.unprotected[ProjectKeys.KEY_SERVER_URL]
-        val notUsingMatchExactly = formUpdateMode != FormUpdateMode.MATCH_EXACTLY.getValue(context)
+        val notUsingMatchExactly = formUpdateMode != FormUpdateMode.MATCH_EXACTLY.value
 
         return notUsingDefaultServer && notUsingMatchExactly
     }
