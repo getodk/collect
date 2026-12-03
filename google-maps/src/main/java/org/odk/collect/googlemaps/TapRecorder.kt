@@ -10,7 +10,7 @@ import android.widget.FrameLayout
  * Remembers where the last touch on this view or any of its children ended. It uses
  * [dispatchTouchEvent] because that also sees touches handled by its children.
  */
-class TapRecorder @JvmOverloads constructor(
+internal class TapRecorder @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
