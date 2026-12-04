@@ -52,10 +52,6 @@ object Configurations {
                     name = R.string.topographic,
                     BasemapUri.Raster("https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}")
                 ),
-                "hybrid" to StyleOption(
-                    name = R.string.hybrid,
-                    BasemapUri.Raster("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}")
-                ),
                 "satellite" to StyleOption(
                     name = R.string.satellite,
                     BasemapUri.Raster("https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}")
