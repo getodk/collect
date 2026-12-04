@@ -7,12 +7,6 @@ import org.odk.collect.shared.settings.Settings
 object StringIdEnumUtils {
 
     @JvmStatic
-    fun Settings.getFormUpdateMode(context: Context): FormUpdateMode {
-        val setting = this.getString(ProjectKeys.KEY_FORM_UPDATE_MODE)
-        return parse(context, setting)
-    }
-
-    @JvmStatic
     fun Settings.getAutoSend(context: Context): AutoSend {
         val setting = this.getString(ProjectKeys.KEY_AUTOSEND)
         return parse(context, setting)

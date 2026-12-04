@@ -5,7 +5,7 @@ import androidx.preference.Preference
 import org.odk.collect.android.R
 import org.odk.collect.android.preferences.utilities.PreferencesUtils
 import org.odk.collect.settings.enums.FormUpdateMode
-import org.odk.collect.settings.enums.StringIdEnumUtils.getFormUpdateMode
+import org.odk.collect.settings.enums.getFormUpdateMode
 import org.odk.collect.settings.keys.ProtectedProjectKeys
 
 class MainMenuAccessPreferencesFragment : BaseAdminPreferencesFragment() {
@@ -17,7 +17,7 @@ class MainMenuAccessPreferencesFragment : BaseAdminPreferencesFragment() {
         findPreference<Preference>(ProtectedProjectKeys.KEY_EDIT_SAVED)!!.isEnabled =
             settingsProvider.getProtectedSettings().getBoolean(ProtectedProjectKeys.ALLOW_OTHER_WAYS_OF_EDITING_FORM)
 
-        val formUpdateMode = settingsProvider.getUnprotectedSettings().getFormUpdateMode(requireContext())
+        val formUpdateMode = settingsProvider.getUnprotectedSettings().getFormUpdateMode()
         if (formUpdateMode == FormUpdateMode.MATCH_EXACTLY) {
             PreferencesUtils.displayDisabled(findPreference(ProtectedProjectKeys.KEY_GET_BLANK), false)
         }

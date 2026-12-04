@@ -29,7 +29,7 @@ class FormUpdateAndInstanceSubmitSchedulerTest {
     fun `scheduleUpdates passes project id when scheduling previously downloaded only`() {
         val generalSettings = settingsProvider.getUnprotectedSettings("myProject")
 
-        generalSettings.save(KEY_FORM_UPDATE_MODE, PREVIOUSLY_DOWNLOADED_ONLY.getValue(application))
+        generalSettings.save(KEY_FORM_UPDATE_MODE, PREVIOUSLY_DOWNLOADED_ONLY.value)
         generalSettings.save(
             KEY_PERIODIC_FORM_UPDATES_CHECK,
             application.getString(org.odk.collect.strings.R.string.every_one_hour_value)
@@ -40,7 +40,7 @@ class FormUpdateAndInstanceSubmitSchedulerTest {
         manager.scheduleUpdates("myProject")
         verify(scheduler).networkDeferredRepeat(
             eq("serverPollingJob:myProject"),
-            any<AutoUpdateTaskSpec>(),
+            any<List<AutoUpdateTaskSpec>>(),
             eq(3600000),
             eq(mapOf(TaskData.DATA_PROJECT_ID to "myProject"))
         )
@@ -66,7 +66,7 @@ class FormUpdateAndInstanceSubmitSchedulerTest {
     fun `scheduleUpdates passes project id when scheduling match exactly`() {
         val generalSettings = settingsProvider.getUnprotectedSettings("myProject")
 
-        generalSettings.save(KEY_FORM_UPDATE_MODE, MATCH_EXACTLY.getValue(application))
+        generalSettings.save(KEY_FORM_UPDATE_MODE, MATCH_EXACTLY.value)
         generalSettings.save(
             KEY_PERIODIC_FORM_UPDATES_CHECK,
             application.getString(org.odk.collect.strings.R.string.every_one_hour_value)
@@ -77,7 +77,7 @@ class FormUpdateAndInstanceSubmitSchedulerTest {
         manager.scheduleUpdates("myProject")
         verify(scheduler).networkDeferredRepeat(
             eq("match_exactly:myProject"),
-            any<SyncFormsTaskSpec>(),
+            any<List<SyncFormsTaskSpec>>(),
             eq(3600000),
             eq(mapOf(TaskData.DATA_PROJECT_ID to "myProject"))
         )

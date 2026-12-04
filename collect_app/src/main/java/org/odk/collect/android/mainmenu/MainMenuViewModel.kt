@@ -24,7 +24,7 @@ import org.odk.collect.async.Scheduler
 import org.odk.collect.forms.instances.Instance
 import org.odk.collect.settings.SettingsProvider
 import org.odk.collect.settings.enums.FormUpdateMode
-import org.odk.collect.settings.enums.StringIdEnumUtils.getFormUpdateMode
+import org.odk.collect.settings.enums.getFormUpdateMode
 import org.odk.collect.settings.keys.ProtectedProjectKeys
 
 class MainMenuViewModel(
@@ -96,8 +96,7 @@ class MainMenuViewModel(
     }
 
     private fun isMatchExactlyEnabled(): Boolean {
-        return settingsProvider.getUnprotectedSettings()
-            .getFormUpdateMode(application) == FormUpdateMode.MATCH_EXACTLY
+        return settingsProvider.getUnprotectedSettings().getFormUpdateMode() == FormUpdateMode.MATCH_EXACTLY
     }
 
     private fun appendToCommitDescription(commitDescription: String, part: String): String {

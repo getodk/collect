@@ -12,6 +12,7 @@ import org.odk.collect.android.formlists.sorting.FormListSortingOption
 import org.odk.collect.androidshared.ui.ToastUtils
 import org.odk.collect.androidshared.ui.multiclicksafe.MultiClickGuard
 import org.odk.collect.async.network.NetworkStateProvider
+import org.odk.collect.strings.R.string
 
 class BlankFormListMenuProvider(
     private val activity: ComponentActivity,
@@ -74,8 +75,10 @@ class BlankFormListMenuProvider(
         refreshItem.isEnabled = !syncing
         if (outOfSync) {
             refreshItem.setIcon(R.drawable.ic_baseline_refresh_error_24)
+            refreshItem.contentDescription = activity.getString(string.sync_out_of_sync)
         } else {
             refreshItem.setIcon(R.drawable.ic_baseline_refresh_24)
+            refreshItem.contentDescription = activity.getString(string.sync)
         }
     }
 
@@ -89,7 +92,7 @@ class BlankFormListMenuProvider(
                 if (networkStateProvider?.isDeviceOnline == true) {
                     viewModel.syncWithServer()
                 } else {
-                    ToastUtils.showShortToast(org.odk.collect.strings.R.string.no_connection)
+                    ToastUtils.showShortToast(string.no_connection)
                 }
                 true
             }
@@ -114,27 +117,27 @@ class BlankFormListMenuProvider(
         when (it) {
             BlankFormListViewModel.SortOrder.NAME_ASC -> FormListSortingOption(
                 R.drawable.ic_sort_by_alpha,
-                org.odk.collect.strings.R.string.sort_by_name_asc
+                string.sort_by_name_asc
             )
 
             BlankFormListViewModel.SortOrder.NAME_DESC -> FormListSortingOption(
                 R.drawable.ic_sort_by_alpha,
-                org.odk.collect.strings.R.string.sort_by_name_desc
+                string.sort_by_name_desc
             )
 
             BlankFormListViewModel.SortOrder.DATE_DESC -> FormListSortingOption(
                 R.drawable.ic_access_time,
-                org.odk.collect.strings.R.string.sort_by_date_desc
+                string.sort_by_date_desc
             )
 
             BlankFormListViewModel.SortOrder.DATE_ASC -> FormListSortingOption(
                 R.drawable.ic_access_time,
-                org.odk.collect.strings.R.string.sort_by_date_asc
+                string.sort_by_date_asc
             )
 
             BlankFormListViewModel.SortOrder.LAST_SAVED -> FormListSortingOption(
                 R.drawable.ic_sort_by_last_saved,
-                org.odk.collect.strings.R.string.sort_by_last_saved
+                string.sort_by_last_saved
             )
         }
 }

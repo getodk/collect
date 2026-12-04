@@ -68,12 +68,17 @@ class FormSaveTest {
 
     @Test
     fun whenFormDeletedDuringFilling_displayErrorOnAttemptToSave() {
+        testDependencies.server.addForm("one-question.xml")
+
         rule.startAtMainMenu()
-            .copyForm("one-question.xml")
             .setServer(testDependencies.server.url)
             .enableMatchExactly()
-            .startBlankForm("One Question")
             .also { testDependencies.scheduler.runDeferredTasks() }
+            .startBlankForm("One Question")
+            .also {
+                testDependencies.server.removeForm("One Question")
+                testDependencies.scheduler.runDeferredTasks()
+            }
             .clickSaveWithError("Sorry, form save failed! Form can't be found.")
             .swipeToEndScreen()
             .clickSaveAsDraftWithError("Sorry, form save failed! Form can't be found.")
