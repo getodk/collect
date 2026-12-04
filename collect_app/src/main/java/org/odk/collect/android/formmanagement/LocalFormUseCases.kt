@@ -97,6 +97,7 @@ object LocalFormUseCases {
 
                 // Delete the forms not found in sdcard from the database
                 for (id in idsToDelete) {
+                    Analytics.log(AnalyticsEvents.FORM_MISSING_ON_DISK)
                     formsRepository.delete(id)
                 }
 

@@ -132,4 +132,10 @@ object AnalyticsEvents {
      * to be added to it
      */
     const val FORM_DISCOVERED_ON_DISK = "FormDiscoveredOnDisk"
+
+    /**
+     * Tracks how often a form is deleted from the forms database because its file is no longer
+     * on disk
+     */
+    const val FORM_MISSING_ON_DISK = "FormMissingOnDisk"
 }
