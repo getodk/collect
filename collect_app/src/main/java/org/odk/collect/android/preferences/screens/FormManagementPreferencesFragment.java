@@ -14,8 +14,27 @@
 
 package org.odk.collect.android.preferences.screens;
 
+import android.content.Context;
+import android.os.Bundle;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.preference.CheckBoxPreference;
+import androidx.preference.ListPreference;
+import androidx.preference.Preference;
+import org.jetbrains.annotations.NotNull;
+import org.odk.collect.android.R;
+import org.odk.collect.android.application.Collect;
+import org.odk.collect.android.backgroundwork.FormUpdateScheduler;
+import org.odk.collect.android.backgroundwork.InstanceSubmitScheduler;
+import org.odk.collect.settings.enums.AutoSend;
+import org.odk.collect.settings.enums.FormUpdateMode;
+import org.odk.collect.settings.enums.StringIdEnumUtils;
+import org.odk.collect.shared.settings.Settings;
+
+import javax.inject.Inject;
+
 import static org.odk.collect.android.preferences.utilities.PreferencesUtils.displayDisabled;
-import static org.odk.collect.settings.enums.StringIdEnumUtils.getFormUpdateMode;
+import static org.odk.collect.settings.enums.FormUpdateModeKt.getFormUpdateMode;
 import static org.odk.collect.settings.keys.ProjectKeys.KEY_AUTOMATIC_UPDATE;
 import static org.odk.collect.settings.keys.ProjectKeys.KEY_AUTOSEND;
 import static org.odk.collect.settings.keys.ProjectKeys.KEY_CONSTRAINT_BEHAVIOR;
@@ -24,26 +43,6 @@ import static org.odk.collect.settings.keys.ProjectKeys.KEY_GUIDANCE_HINT;
 import static org.odk.collect.settings.keys.ProjectKeys.KEY_IMAGE_SIZE;
 import static org.odk.collect.settings.keys.ProjectKeys.KEY_PERIODIC_FORM_UPDATES_CHECK;
 import static org.odk.collect.settings.keys.ProtectedProjectKeys.ALLOW_OTHER_WAYS_OF_EDITING_FORM;
-
-import android.content.Context;
-import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.preference.CheckBoxPreference;
-import androidx.preference.ListPreference;
-import androidx.preference.Preference;
-
-import org.jetbrains.annotations.NotNull;
-import org.odk.collect.android.R;
-import org.odk.collect.android.application.Collect;
-import org.odk.collect.android.backgroundwork.FormUpdateScheduler;
-import org.odk.collect.android.backgroundwork.InstanceSubmitScheduler;
-import org.odk.collect.settings.enums.AutoSend;
-import org.odk.collect.settings.enums.StringIdEnumUtils;
-import org.odk.collect.shared.settings.Settings;
-
-import javax.inject.Inject;
 
 public class FormManagementPreferencesFragment extends BaseProjectPreferencesFragment {
 
@@ -72,6 +71,9 @@ public class FormManagementPreferencesFragment extends BaseProjectPreferencesFra
         initGuidancePrefs();
 
         updateDisabledPrefs();
+
+        ListPreference formUpdatePref = findPreference(KEY_FORM_UPDATE_MODE);
+        formUpdatePref.setEntryValues(FormUpdateMode.allValues().toArray(CharSequence[]::new));
     }
 
     @Override
@@ -94,7 +96,7 @@ public class FormManagementPreferencesFragment extends BaseProjectPreferencesFra
         @Nullable Preference updateFrequency = findPreference(KEY_PERIODIC_FORM_UPDATES_CHECK);
         @Nullable CheckBoxPreference automaticDownload = findPreference(KEY_AUTOMATIC_UPDATE);
 
-        switch (getFormUpdateMode(generalSettings, requireContext())) {
+        switch (getFormUpdateMode(generalSettings)) {
             case MANUAL:
                 if (automaticDownload != null) {
                     displayDisabled(automaticDownload, false);

@@ -1,11 +1,6 @@
 package org.odk.collect.android.backgroundwork;
 
-import static org.odk.collect.android.backgroundwork.BackgroundWorkUtils.getPeriodInMilliseconds;
-import static org.odk.collect.settings.enums.StringIdEnumUtils.getFormUpdateMode;
-import static org.odk.collect.settings.keys.ProjectKeys.KEY_PERIODIC_FORM_UPDATES_CHECK;
-
 import android.app.Application;
-
 import org.jetbrains.annotations.NotNull;
 import org.odk.collect.async.Scheduler;
 import org.odk.collect.settings.SettingsProvider;
@@ -14,6 +9,10 @@ import org.odk.collect.settings.enums.StringIdEnumUtils;
 import org.odk.collect.shared.settings.Settings;
 
 import java.util.HashMap;
+
+import static org.odk.collect.android.backgroundwork.BackgroundWorkUtils.getPeriodInMilliseconds;
+import static org.odk.collect.settings.enums.FormUpdateModeKt.getFormUpdateMode;
+import static org.odk.collect.settings.keys.ProjectKeys.KEY_PERIODIC_FORM_UPDATES_CHECK;
 
 public class FormUpdateAndInstanceSubmitScheduler implements FormUpdateScheduler, InstanceSubmitScheduler {
 
@@ -33,7 +32,7 @@ public class FormUpdateAndInstanceSubmitScheduler implements FormUpdateScheduler
         String period = generalSettings.getString(KEY_PERIODIC_FORM_UPDATES_CHECK);
         long periodInMilliseconds = getPeriodInMilliseconds(period, application);
 
-        switch (getFormUpdateMode(generalSettings, application)) {
+        switch (getFormUpdateMode(generalSettings)) {
             case MANUAL:
                 scheduler.cancelDeferred(getMatchExactlyTag(projectId));
                 scheduler.cancelDeferred(getAutoUpdateTag(projectId));

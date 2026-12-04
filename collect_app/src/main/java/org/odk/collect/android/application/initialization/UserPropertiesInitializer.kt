@@ -38,7 +38,7 @@ class UserPropertiesInitializer(
 
             analytics.setUserProperty(
                 "UsingLegacyFormUpdate",
-                projects.any { isNotUsingMatchExactly(it, context) }.toString()
+                projects.any { isNotUsingMatchExactly(it) }.toString()
             )
 
             analytics.setUserProperty(
@@ -53,13 +53,13 @@ class UserPropertiesInitializer(
         }
     }
 
-    private fun isNotUsingMatchExactly(project: Project.Saved, context: Context): Boolean {
+    private fun isNotUsingMatchExactly(project: Project.Saved): Boolean {
         val settings = settingsProvider.getUnprotectedSettings(project.uuid)
         val serverUrl = settings.getString(ProjectKeys.KEY_SERVER_URL)
         val formUpdateMode = settings.getString(ProjectKeys.KEY_FORM_UPDATE_MODE)
 
         val notUsingDefaultServer = serverUrl != Defaults.unprotected[ProjectKeys.KEY_SERVER_URL]
-        val notUsingMatchExactly = formUpdateMode != FormUpdateMode.MATCH_EXACTLY.getValue(context)
+        val notUsingMatchExactly = formUpdateMode != FormUpdateMode.MATCH_EXACTLY.value
 
         return notUsingDefaultServer && notUsingMatchExactly
     }
