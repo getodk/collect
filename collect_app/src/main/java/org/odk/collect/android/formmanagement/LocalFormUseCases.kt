@@ -2,6 +2,8 @@ package org.odk.collect.android.formmanagement
 
 import android.database.SQLException
 import org.javarosa.xform.parse.XFormParser
+import org.odk.collect.analytics.Analytics
+import org.odk.collect.android.analytics.AnalyticsEvents
 import org.odk.collect.android.application.Collect
 import org.odk.collect.android.formmanagement.metadata.FormMetadata
 import org.odk.collect.android.formmanagement.metadata.FormMetadataParser
@@ -91,6 +93,14 @@ object LocalFormUseCases {
                         val id = form.dbId
                         idsToDelete.add(id)
                     }
+                }
+
+                if (formsToAdd.isNotEmpty()) {
+                    Analytics.log(AnalyticsEvents.FORMS_DISCOVERED_ON_DISK)
+                }
+
+                if (idsToDelete.isNotEmpty()) {
+                    Analytics.log(AnalyticsEvents.FORMS_MISSING_ON_DISK)
                 }
 
                 // Delete the forms not found in sdcard from the database

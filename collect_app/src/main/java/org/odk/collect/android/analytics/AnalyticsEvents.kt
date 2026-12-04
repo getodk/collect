@@ -126,4 +126,16 @@ object AnalyticsEvents {
      * Logged whenever a form open is blocked due to an in-progress update
      */
     const val FORM_OPEN_DURING_UPDATE = "FromUpdateDuringUpdate"
+
+    /**
+     * Tracks how often a disk sync finds form files that aren't in the forms database and need to
+     * be added to it
+     */
+    const val FORMS_DISCOVERED_ON_DISK = "FormsDiscoveredOnDisk"
+
+    /**
+     * Tracks how often a disk sync deletes forms from the forms database because their files are
+     * no longer on disk
+     */
+    const val FORMS_MISSING_ON_DISK = "FormsMissingOnDisk"
 }
