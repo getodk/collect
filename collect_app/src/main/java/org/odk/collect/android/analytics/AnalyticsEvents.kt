@@ -128,14 +128,14 @@ object AnalyticsEvents {
     const val FORM_OPEN_DURING_UPDATE = "FromUpdateDuringUpdate"
 
     /**
-     * Tracks how often a form file is found on disk that isn't in the forms database and needs
-     * to be added to it
+     * Tracks how often a disk sync finds form files that aren't in the forms database and need to
+     * be added to it
      */
-    const val FORM_DISCOVERED_ON_DISK = "FormDiscoveredOnDisk"
+    const val FORMS_DISCOVERED_ON_DISK = "FormsDiscoveredOnDisk"
 
     /**
-     * Tracks how often a form is deleted from the forms database because its file is no longer
-     * on disk
+     * Tracks how often a disk sync deletes forms from the forms database because their files are
+     * no longer on disk
      */
-    const val FORM_MISSING_ON_DISK = "FormMissingOnDisk"
+    const val FORMS_MISSING_ON_DISK = "FormsMissingOnDisk"
 }

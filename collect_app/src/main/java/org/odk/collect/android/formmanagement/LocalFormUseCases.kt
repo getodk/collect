@@ -95,9 +95,16 @@ object LocalFormUseCases {
                     }
                 }
 
+                if (formsToAdd.isNotEmpty()) {
+                    Analytics.log(AnalyticsEvents.FORMS_DISCOVERED_ON_DISK)
+                }
+
+                if (idsToDelete.isNotEmpty()) {
+                    Analytics.log(AnalyticsEvents.FORMS_MISSING_ON_DISK)
+                }
+
                 // Delete the forms not found in sdcard from the database
                 for (id in idsToDelete) {
-                    Analytics.log(AnalyticsEvents.FORM_MISSING_ON_DISK)
                     formsRepository.delete(id)
                 }
 
@@ -148,8 +155,6 @@ object LocalFormUseCases {
                         )
                         continue
                     }
-
-                    Analytics.log(AnalyticsEvents.FORM_DISCOVERED_ON_DISK)
 
                     // Parse it for the first time...
                     var form: Form
