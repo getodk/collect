@@ -2,6 +2,8 @@ package org.odk.collect.android.formmanagement
 
 import android.database.SQLException
 import org.javarosa.xform.parse.XFormParser
+import org.odk.collect.analytics.Analytics
+import org.odk.collect.android.analytics.AnalyticsEvents
 import org.odk.collect.android.application.Collect
 import org.odk.collect.android.formmanagement.metadata.FormMetadata
 import org.odk.collect.android.formmanagement.metadata.FormMetadataParser
@@ -145,6 +147,8 @@ object LocalFormUseCases {
                         )
                         continue
                     }
+
+                    Analytics.log(AnalyticsEvents.FORM_DISCOVERED_ON_DISK)
 
                     // Parse it for the first time...
                     var form: Form
