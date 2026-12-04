@@ -402,8 +402,33 @@ class GeoPointMapFragmentTest {
     }
 
     @Test
-    fun `enables place marker button when input point marker cleared`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(1.0, 2.0)) }
+    fun `does not enable place marker button at location fix when input point provided and draggable`() {
+        launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(1.0, 2.0), draggable = true) }
+
+        locationTracker.currentLocation = Location(5.0, 6.0, 7.0, 8.0f)
+        EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
+    }
+
+    @Test
+    fun `does not enable place marker button at location fix when input point provided and not draggable`() {
+        launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(1.0, 2.0), draggable = false) }
+
+        locationTracker.currentLocation = Location(5.0, 6.0, 7.0, 8.0f)
+        EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
+    }
+
+    @Test
+    fun `enables place marker button when input point marker cleared and draggable`() {
+        launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(1.0, 2.0), draggable = true) }
+
+        EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
+        EspressoInteractions.clickOn(withContentDescription(string.clear))
+        EspressoAssertions.assertEnabled(withContentDescription(string.record_geopoint))
+    }
+
+    @Test
+    fun `enables place marker button when input point marker cleared and not draggable`() {
+        launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(1.0, 2.0), draggable = false) }
 
         EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
         EspressoInteractions.clickOn(withContentDescription(string.clear))
@@ -420,16 +445,25 @@ class GeoPointMapFragmentTest {
     }
 
     @Test
-    fun `does not enable place marker button at location fix when input point provided`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(1.0, 2.0)) }
+    fun `enables place marker button at first location fix when not draggable`() {
+        launcherRule.launchInContainer { GeoPointMapFragment(draggable = false) }
+
+        EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
+        locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
+        EspressoAssertions.assertEnabled(withContentDescription(string.record_geopoint))
+    }
+
+    @Test
+    fun `does not enable place marker button at location fix when read only and draggable`() {
+        launcherRule.launchInContainer { GeoPointMapFragment(draggable = true, readOnly = true) }
 
         locationTracker.currentLocation = Location(5.0, 6.0, 7.0, 8.0f)
         EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
     }
 
     @Test
-    fun `does not enable place marker button at location fix when read only`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(readOnly = true) }
+    fun `does not enable place marker button at location fix when read only and not draggable`() {
+        launcherRule.launchInContainer { GeoPointMapFragment(draggable = false, readOnly = true) }
 
         locationTracker.currentLocation = Location(5.0, 6.0, 7.0, 8.0f)
         EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
