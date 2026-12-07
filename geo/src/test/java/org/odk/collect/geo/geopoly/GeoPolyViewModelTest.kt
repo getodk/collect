@@ -9,8 +9,6 @@ import org.junit.Test
 import org.mockito.Mockito.mock
 import org.odk.collect.androidshared.ui.DisplayString
 import org.odk.collect.androidtest.MainDispatcherRule
-import org.odk.collect.geo.geopoly.GeoPolyViewModel.Companion.ACCURACY_THRESHOLD_OPTIONS
-import org.odk.collect.geo.geopoly.GeoPolyViewModel.Companion.INTERVAL_OPTIONS
 import org.odk.collect.geo.support.FakeLocationTracker
 import org.odk.collect.settings.keys.MetaKeys
 import org.odk.collect.shared.settings.InMemSettings
@@ -117,52 +115,52 @@ class GeoPolyViewModelTest {
     }
 
     @Test
-    fun `#intervalIndex and #accuracyThresholdIndex are defaults when nothing is saved`() {
+    fun `#interval and #accuracyThreshold are defaults when nothing is saved`() {
         val viewModel = createViewModel(InMemSettings())
 
-        assertThat(INTERVAL_OPTIONS[viewModel.intervalIndex], equalTo(20))
-        assertThat(ACCURACY_THRESHOLD_OPTIONS[viewModel.accuracyThresholdIndex], equalTo(10))
+        assertThat(viewModel.interval, equalTo(20))
+        assertThat(viewModel.accuracyThreshold, equalTo(10))
     }
 
     @Test
-    fun `#intervalIndex and #accuracyThresholdIndex are the last saved values`() {
+    fun `#interval and #accuracyThreshold are the last saved values`() {
         val metaSettings = InMemSettings().apply {
             save(MetaKeys.LAST_USED_GEOPOLY_INTERVAL, 5)
             save(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, 0)
         }
 
         val viewModel = createViewModel(metaSettings)
-        assertThat(INTERVAL_OPTIONS[viewModel.intervalIndex], equalTo(5))
-        assertThat(ACCURACY_THRESHOLD_OPTIONS[viewModel.accuracyThresholdIndex], equalTo(0))
+        assertThat(viewModel.interval, equalTo(5))
+        assertThat(viewModel.accuracyThreshold, equalTo(0))
     }
 
     @Test
-    fun `#intervalIndex and #accuracyThresholdIndex are defaults when saved values are not available options`() {
+    fun `#interval and #accuracyThreshold are defaults when saved values are not available options`() {
         val metaSettings = InMemSettings().apply {
             save(MetaKeys.LAST_USED_GEOPOLY_INTERVAL, 7)
             save(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, 7)
         }
 
         val viewModel = createViewModel(metaSettings)
-        assertThat(INTERVAL_OPTIONS[viewModel.intervalIndex], equalTo(20))
-        assertThat(ACCURACY_THRESHOLD_OPTIONS[viewModel.accuracyThresholdIndex], equalTo(10))
+        assertThat(viewModel.interval, equalTo(20))
+        assertThat(viewModel.accuracyThreshold, equalTo(10))
     }
 
     @Test
-    fun `#setIntervalIndex saves interval`() {
+    fun `#setInterval saves interval`() {
         val metaSettings = InMemSettings()
         val viewModel = createViewModel(metaSettings)
 
-        viewModel.setIntervalIndex(INTERVAL_OPTIONS.indexOf(60))
+        viewModel.setInterval(60)
         assertThat(metaSettings.getInt(MetaKeys.LAST_USED_GEOPOLY_INTERVAL), equalTo(60))
     }
 
     @Test
-    fun `#setAccuracyThresholdIndex saves accuracy threshold`() {
+    fun `#setAccuracyThreshold saves accuracy threshold`() {
         val metaSettings = InMemSettings()
         val viewModel = createViewModel(metaSettings)
 
-        viewModel.setAccuracyThresholdIndex(ACCURACY_THRESHOLD_OPTIONS.indexOf(15))
+        viewModel.setAccuracyThreshold(15)
         assertThat(metaSettings.getInt(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD), equalTo(15))
     }
 

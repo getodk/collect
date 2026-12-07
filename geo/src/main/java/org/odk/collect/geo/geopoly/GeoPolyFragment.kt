@@ -35,8 +35,6 @@ import org.odk.collect.geo.databinding.GeopolyLayoutBinding
 import org.odk.collect.geo.geopoint.LocationAccuracy.Improving
 import org.odk.collect.geo.geopoint.LocationAccuracy.Unacceptable
 import org.odk.collect.geo.geopoly.GeoPolySettingsDialogFragment.SettingsDialogCallback
-import org.odk.collect.geo.geopoly.GeoPolyViewModel.Companion.ACCURACY_THRESHOLD_OPTIONS
-import org.odk.collect.geo.geopoly.GeoPolyViewModel.Companion.INTERVAL_OPTIONS
 import org.odk.collect.geo.items.MappableData
 import org.odk.collect.geo.items.MappableItemsDelegate
 import org.odk.collect.location.Location
@@ -362,10 +360,7 @@ class GeoPolyFragment @JvmOverloads constructor(
     override fun startInput() {
         viewModel.enableInput()
         if (viewModel.recordingMode == GeoPolyViewModel.RecordingMode.AUTOMATIC) {
-            viewModel.startRecording(
-                ACCURACY_THRESHOLD_OPTIONS[viewModel.accuracyThresholdIndex],
-                INTERVAL_OPTIONS[viewModel.intervalIndex].toLong() * 1000
-            )
+            viewModel.startRecording()
         }
         updateUi()
     }
@@ -386,20 +381,20 @@ class GeoPolyFragment @JvmOverloads constructor(
         }
     }
 
-    override fun getIntervalIndex(): Int {
-        return viewModel.intervalIndex
+    override fun getInterval(): Int {
+        return viewModel.interval
     }
 
-    override fun getAccuracyThresholdIndex(): Int {
-        return viewModel.accuracyThresholdIndex
+    override fun getAccuracyThreshold(): Int {
+        return viewModel.accuracyThreshold
     }
 
-    override fun setIntervalIndex(intervalIndex: Int) {
-        viewModel.setIntervalIndex(intervalIndex)
+    override fun setInterval(interval: Int) {
+        viewModel.setInterval(interval)
     }
 
-    override fun setAccuracyThresholdIndex(accuracyThresholdIndex: Int) {
-        viewModel.setAccuracyThresholdIndex(accuracyThresholdIndex)
+    override fun setAccuracyThreshold(accuracyThreshold: Int) {
+        viewModel.setAccuracyThreshold(accuracyThreshold)
     }
 
     private fun cancel() {
@@ -428,13 +423,12 @@ class GeoPolyFragment @JvmOverloads constructor(
             return true
         }
 
-        return location.accuracy <= ACCURACY_THRESHOLD_OPTIONS[viewModel.accuracyThresholdIndex]
+        return location.accuracy <= viewModel.accuracyThreshold
     }
 
     private val isAccuracyThresholdActive: Boolean
         get() {
-            val meters: Int =
-                ACCURACY_THRESHOLD_OPTIONS[viewModel.accuracyThresholdIndex]
+            val meters: Int = viewModel.accuracyThreshold
             return viewModel.inputActive.value &&
                 viewModel.recordingMode == GeoPolyViewModel.RecordingMode.AUTOMATIC &&
                 meters > 0
@@ -474,9 +468,9 @@ class GeoPolyFragment @JvmOverloads constructor(
 
         // GPS status
         val usingThreshold = this.isAccuracyThresholdActive
-        val seconds: Int = INTERVAL_OPTIONS[viewModel.intervalIndex]
+        val seconds: Int = viewModel.interval
         val minutes = seconds / 60
-        val meters: Int = ACCURACY_THRESHOLD_OPTIONS[viewModel.accuracyThresholdIndex]
+        val meters: Int = viewModel.accuracyThreshold
 
         binding.collectionStatus.text = if (!viewModel.inputActive.value) {
             getString(org.odk.collect.strings.R.string.collection_status_paused, numPoints)

@@ -35,13 +35,13 @@ class GeoPolyViewModel(
         ?: RecordingMode.PLACEMENT
         private set
 
-    var intervalIndex: Int = getLastUsedIndex(
-        MetaKeys.LAST_USED_GEOPOLY_INTERVAL, INTERVAL_OPTIONS, DEFAULT_INTERVAL_INDEX
+    var interval: Int = getLastUsedOption(
+        MetaKeys.LAST_USED_GEOPOLY_INTERVAL, INTERVAL_OPTIONS, DEFAULT_INTERVAL
     )
         private set
 
-    var accuracyThresholdIndex: Int = getLastUsedIndex(
-        MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, ACCURACY_THRESHOLD_OPTIONS, DEFAULT_ACCURACY_THRESHOLD_INDEX
+    var accuracyThreshold: Int = getLastUsedOption(
+        MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, ACCURACY_THRESHOLD_OPTIONS, DEFAULT_ACCURACY_THRESHOLD
     )
         private set
 
@@ -69,7 +69,6 @@ class GeoPolyViewModel(
 
     val currentLocation = locationTracker.getLocation()
 
-    private var accuracyThreshold: Int = 0
     private var recording: Cancellable? = null
 
     init {
@@ -91,9 +90,8 @@ class GeoPolyViewModel(
         _points.value = points
     }
 
-    fun startRecording(accuracyThreshold: Int, interval: Long) {
-        this.accuracyThreshold = accuracyThreshold
-        recording = scheduler.repeat({ recordPoint(accuracyThreshold) }, interval)
+    fun startRecording() {
+        recording = scheduler.repeat({ recordPoint(accuracyThreshold) }, interval.toLong() * 1000)
     }
 
     fun recordPoint(accuracyThreshold: Int = 0) {
@@ -121,14 +119,14 @@ class GeoPolyViewModel(
         metaSettings.save(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE, mode.name)
     }
 
-    fun setIntervalIndex(intervalIndex: Int) {
-        this.intervalIndex = intervalIndex
-        metaSettings.save(MetaKeys.LAST_USED_GEOPOLY_INTERVAL, INTERVAL_OPTIONS[intervalIndex])
+    fun setInterval(interval: Int) {
+        this.interval = interval
+        metaSettings.save(MetaKeys.LAST_USED_GEOPOLY_INTERVAL, interval)
     }
 
-    fun setAccuracyThresholdIndex(accuracyThresholdIndex: Int) {
-        this.accuracyThresholdIndex = accuracyThresholdIndex
-        metaSettings.save(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, ACCURACY_THRESHOLD_OPTIONS[accuracyThresholdIndex])
+    fun setAccuracyThreshold(accuracyThreshold: Int) {
+        this.accuracyThreshold = accuracyThreshold
+        metaSettings.save(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, accuracyThreshold)
     }
 
     fun enableInput() {
@@ -148,13 +146,13 @@ class GeoPolyViewModel(
         return points.value != originalPoints
     }
 
-    private fun getLastUsedIndex(key: String, options: IntArray, defaultIndex: Int): Int {
+    private fun getLastUsedOption(key: String, options: IntArray, default: Int): Int {
         if (!metaSettings.contains(key)) {
-            return defaultIndex
+            return default
         }
 
-        val index = options.indexOf(metaSettings.getInt(key))
-        return if (index != -1) index else defaultIndex
+        val saved = metaSettings.getInt(key)
+        return if (options.contains(saved)) saved else default
     }
 
     data class GeoPoly(val points: List<MapPoint>, val isValid: Boolean)
@@ -164,12 +162,12 @@ class GeoPolyViewModel(
         val INTERVAL_OPTIONS = intArrayOf(
             1, 5, 10, 20, 30, 60, 300, 600, 1200, 1800
         )
-        private const val DEFAULT_INTERVAL_INDEX = 3 // default is 20 seconds
+        private const val DEFAULT_INTERVAL = 20
 
         @JvmField
         val ACCURACY_THRESHOLD_OPTIONS = intArrayOf(
             0, 3, 5, 10, 15, 20
         )
-        private const val DEFAULT_ACCURACY_THRESHOLD_INDEX = 3 // default is 10 meters
+        private const val DEFAULT_ACCURACY_THRESHOLD = 10
     }
 }

@@ -19,6 +19,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.odk.collect.geo.R;
 
+import kotlin.collections.ArraysKt;
+
 public class GeoPolySettingsDialogFragment extends DialogFragment {
 
     private View autoOptions;
@@ -82,8 +84,8 @@ public class GeoPolySettingsDialogFragment extends DialogFragment {
 
         if (checkedRadioButtonId == -1) {
             checkedRadioButtonId = callback.getCheckedId();
-            intervalIndex = callback.getIntervalIndex();
-            accuracyThresholdIndex = callback.getAccuracyThresholdIndex();
+            intervalIndex = ArraysKt.indexOf(INTERVAL_OPTIONS, callback.getInterval());
+            accuracyThresholdIndex = ArraysKt.indexOf(ACCURACY_THRESHOLD_OPTIONS, callback.getAccuracyThreshold());
 
             radioGroup.check(checkedRadioButtonId);
             autoInterval.setSelection(intervalIndex);
@@ -95,8 +97,8 @@ public class GeoPolySettingsDialogFragment extends DialogFragment {
                 .setView(settingsView)
                 .setPositiveButton(getString(org.odk.collect.strings.R.string.start), (dialog, id) -> {
                     callback.updateRecordingMode(radioGroup.getCheckedRadioButtonId());
-                    callback.setIntervalIndex(intervalIndex);
-                    callback.setAccuracyThresholdIndex(accuracyThresholdIndex);
+                    callback.setInterval(INTERVAL_OPTIONS[intervalIndex]);
+                    callback.setAccuracyThreshold(ACCURACY_THRESHOLD_OPTIONS[accuracyThresholdIndex]);
                     callback.startInput();
                     dismiss();
                 })
@@ -134,10 +136,10 @@ public class GeoPolySettingsDialogFragment extends DialogFragment {
         void updateRecordingMode(int checkedId);
 
         int getCheckedId();
-        int getIntervalIndex();
-        int getAccuracyThresholdIndex();
+        int getInterval();
+        int getAccuracyThreshold();
 
-        void setIntervalIndex(int intervalIndex);
-        void setAccuracyThresholdIndex(int accuracyThresholdIndex);
+        void setInterval(int interval);
+        void setAccuracyThreshold(int accuracyThreshold);
     }
 }

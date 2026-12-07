@@ -7,6 +7,8 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.Assert.assertFalse;
 import static org.mockito.Mockito.when;
+import static org.odk.collect.geo.geopoly.GeoPolyViewModel.ACCURACY_THRESHOLD_OPTIONS;
+import static org.odk.collect.geo.geopoly.GeoPolyViewModel.INTERVAL_OPTIONS;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.DialogInterface;
@@ -42,6 +44,8 @@ public class GeoPolySettingsDialogFragmentTest {
         FragmentActivity activity = RobolectricHelpers.createThemedActivity(FragmentActivity.class);
         fragmentManager = activity.getSupportFragmentManager();
         callback = Mockito.mock(GeoPolySettingsDialogFragment.SettingsDialogCallback.class);
+        when(callback.getInterval()).thenReturn(INTERVAL_OPTIONS[0]);
+        when(callback.getAccuracyThreshold()).thenReturn(ACCURACY_THRESHOLD_OPTIONS[0]);
         dialogFragment = new GeoPolySettingsDialogFragment(callback);
     }
 
@@ -103,8 +107,8 @@ public class GeoPolySettingsDialogFragmentTest {
 
         InOrder orderVerifier = Mockito.inOrder(callback);
         orderVerifier.verify(callback).updateRecordingMode(sampleId);
-        orderVerifier.verify(callback).setIntervalIndex(2);
-        orderVerifier.verify(callback).setAccuracyThresholdIndex(2);
+        orderVerifier.verify(callback).setInterval(INTERVAL_OPTIONS[2]);
+        orderVerifier.verify(callback).setAccuracyThreshold(ACCURACY_THRESHOLD_OPTIONS[2]);
         orderVerifier.verify(callback).startInput();
     }
 
@@ -139,8 +143,8 @@ public class GeoPolySettingsDialogFragmentTest {
     @Test
     public void creatingDialog_showsCorrectView() {
         when(callback.getCheckedId()).thenReturn(sampleId);
-        when(callback.getIntervalIndex()).thenReturn(2);
-        when(callback.getAccuracyThresholdIndex()).thenReturn(2);
+        when(callback.getInterval()).thenReturn(INTERVAL_OPTIONS[2]);
+        when(callback.getAccuracyThreshold()).thenReturn(ACCURACY_THRESHOLD_OPTIONS[2]);
 
         dialogFragment.show(fragmentManager, "TAG");
         RobolectricHelpers.runLooper();
