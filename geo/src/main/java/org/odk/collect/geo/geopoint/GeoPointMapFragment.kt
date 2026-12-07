@@ -104,6 +104,9 @@ class GeoPointMapFragment(
      */
     private var isPointLocked = inputPoint != null
 
+    private val canChangePoint: Boolean
+        get() = !readOnly && !isPointLocked
+
     private val currentLocationDelegate = CurrentLocationDelegate()
     private val mappableItemsDelegate = MappableItemsDelegate(background = true, clickable = false)
 
@@ -279,7 +282,7 @@ class GeoPointMapFragment(
             locationTracker,
             currentLocationDelegate,
             retainMockAccuracy
-        ) { mapPoint: MapPoint? ->
+        ) { mapPoint: MapPoint ->
             onLocationChanged(mapPoint)
         }
 
@@ -294,28 +297,22 @@ class GeoPointMapFragment(
 
     private fun restoreFromInstanceState(state: Bundle) {
         setClear = state.getBoolean(SET_CLEAR_KEY, false)
-        isPointLocked = state.getBoolean(IS_POINT_LOCKED_KEY, false)
+        isPointLocked = state.getBoolean(IS_POINT_LOCKED_KEY, isPointLocked)
 
         placeMarkerButton!!.isEnabled = state.getBoolean(PLACE_MARKER_BUTTON_ENABLED_KEY, false)
         zoomButton!!.isEnabled = state.getBoolean(ZOOM_BUTTON_ENABLED_KEY, false)
         clearButton!!.isEnabled = state.getBoolean(CLEAR_BUTTON_ENABLED_KEY, false)
     }
 
-    private fun onLocationChanged(point: MapPoint?) {
-        if (setClear) {
-            placeMarkerButton!!.isEnabled = true
+    private fun onLocationChanged(point: MapPoint) {
+        enableZoomButton()
+
+        if (!draggable && !geoPointViewModel.hasGeoPoint() && !setClear) {
+            geoPointViewModel.place(point)
         }
+        placeMarkerButton!!.isEnabled = canChangePoint
 
-        if (point != null) {
-            enableZoomButton()
-
-            if (!geoPointViewModel.hasGeoPoint() && !setClear) {
-                geoPointViewModel.place(point)
-                placeMarkerButton!!.isEnabled = true
-            }
-
-            locationStatus!!.accuracy = Improving(point.accuracy.toFloat())
-        }
+        locationStatus!!.accuracy = Improving(point.accuracy.toFloat())
     }
 
     private fun formatResult(point: MapPoint): String {
@@ -340,7 +337,7 @@ class GeoPointMapFragment(
     }
 
     private fun onLongPress(point: MapPoint) {
-        if (draggable && !readOnly && !isPointLocked) {
+        if (draggable && canChangePoint) {
             geoPointViewModel.place(point)
             enableZoomButton()
         }
@@ -378,7 +375,7 @@ class GeoPointMapFragment(
         featureId = map!!.addMarker(
             MarkerDescription(
                 point,
-                draggable && !readOnly && !isPointLocked,
+                draggable && canChangePoint,
                 MapFragment.IconAnchor.BOTTOM,
                 iconDescription
             )

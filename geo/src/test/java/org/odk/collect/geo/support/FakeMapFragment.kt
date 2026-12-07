@@ -16,6 +16,7 @@ import kotlin.random.Random
 class FakeMapFragment(private val ready: Boolean = false) : Fragment(), MapFragment {
     private var gpsLocationEnabled: Boolean = false
     private var clickListener: PointListener? = null
+    private var longPressListener: PointListener? = null
     private var gpsLocationListener: PointListener? = null
     private var retainMockAccuracy = false
     private var center: MapPoint? = null
@@ -204,7 +205,14 @@ class FakeMapFragment(private val ready: Boolean = false) : Fragment(), MapFragm
         clickListener?.onPoint(point)
     }
 
-    override fun setLongPressListener(listener: PointListener?) {}
+    override fun setLongPressListener(listener: PointListener?) {
+        this.longPressListener = listener
+    }
+
+    fun longPress(point: MapPoint) {
+        longPressListener?.onPoint(point)
+    }
+
     override fun setFeatureClickListener(listener: FeatureListener?) {
         featureClickListener = listener
     }
@@ -279,9 +287,13 @@ class FakeMapFragment(private val ready: Boolean = false) : Fragment(), MapFragm
         dragListener?.onFeature(featureId)
     }
 
-    fun dragMarker(index: Int, destination: MapPoint) {
-        val featureId = featureIds[index]
-        markers[featureId] = markers[featureId]!!.copy(point = destination)
+    fun dragMarker(marker: MarkerDescription, destination: MapPoint) {
+        if (!marker.isDraggable) {
+            return
+        }
+
+        val featureId = markers.entries.first { it.value == marker }.key
+        markers[featureId] = marker.copy(point = destination)
         dragListener?.onFeature(featureId)
     }
 }
