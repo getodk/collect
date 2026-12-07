@@ -64,7 +64,7 @@ class BlankFormListViewModelTest {
     fun `isMatchExactlyEnabled returns correct value based on settings`() {
         generalSettings.save(
             ProjectKeys.KEY_FORM_UPDATE_MODE,
-            FormUpdateMode.MANUAL.getValue(context)
+            FormUpdateMode.MANUAL.value
         )
 
         createViewModel()
@@ -73,7 +73,7 @@ class BlankFormListViewModelTest {
 
         generalSettings.save(
             ProjectKeys.KEY_FORM_UPDATE_MODE,
-            FormUpdateMode.MATCH_EXACTLY.getValue(context)
+            FormUpdateMode.MATCH_EXACTLY.value
         )
 
         assertThat(viewModel.isMatchExactlyEnabled(), `is`(true))

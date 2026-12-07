@@ -23,7 +23,7 @@ import org.odk.collect.forms.FormSourceException
 import org.odk.collect.forms.FormSourceException.AuthRequired
 import org.odk.collect.forms.instances.InstancesRepository
 import org.odk.collect.settings.enums.FormUpdateMode
-import org.odk.collect.settings.enums.StringIdEnumUtils.getFormUpdateMode
+import org.odk.collect.settings.enums.getFormUpdateMode
 import org.odk.collect.settings.keys.ProjectKeys
 import org.odk.collect.shared.settings.Settings
 
@@ -98,7 +98,7 @@ class BlankFormListViewModel(
     }
 
     fun isMatchExactlyEnabled(): Boolean {
-        return generalSettings.getFormUpdateMode(application) == FormUpdateMode.MATCH_EXACTLY
+        return generalSettings.getFormUpdateMode() == FormUpdateMode.MATCH_EXACTLY
     }
 
     fun isOutOfSyncWithServer(): LiveData<Boolean> {
