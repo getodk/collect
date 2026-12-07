@@ -86,16 +86,6 @@ class GeoPolyViewModelTest {
     }
 
     @Test
-    fun `#recordingMode is the last saved recording mode`() {
-        val metaSettings = InMemSettings().apply {
-            save(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE, "AUTOMATIC")
-        }
-
-        val viewModel = createViewModel(metaSettings)
-        assertThat(viewModel.recordingMode, equalTo(GeoPolyViewModel.RecordingMode.AUTOMATIC))
-    }
-
-    @Test
     fun `#recordingMode is PLACEMENT when the saved recording mode is unknown`() {
         val metaSettings = InMemSettings().apply {
             save(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE, "UNKNOWN")
@@ -111,7 +101,7 @@ class GeoPolyViewModelTest {
         val viewModel = createViewModel(metaSettings)
 
         viewModel.setRecordingMode(GeoPolyViewModel.RecordingMode.MANUAL)
-        assertThat(metaSettings.getString(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE), equalTo("MANUAL"))
+        assertThat(createViewModel(metaSettings).recordingMode, equalTo(GeoPolyViewModel.RecordingMode.MANUAL))
     }
 
     @Test
@@ -120,18 +110,6 @@ class GeoPolyViewModelTest {
 
         assertThat(viewModel.interval, equalTo(20))
         assertThat(viewModel.accuracyThreshold, equalTo(10))
-    }
-
-    @Test
-    fun `#interval and #accuracyThreshold are the last saved values`() {
-        val metaSettings = InMemSettings().apply {
-            save(MetaKeys.LAST_USED_GEOPOLY_INTERVAL, 5)
-            save(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, 0)
-        }
-
-        val viewModel = createViewModel(metaSettings)
-        assertThat(viewModel.interval, equalTo(5))
-        assertThat(viewModel.accuracyThreshold, equalTo(0))
     }
 
     @Test
@@ -152,7 +130,7 @@ class GeoPolyViewModelTest {
         val viewModel = createViewModel(metaSettings)
 
         viewModel.setInterval(60)
-        assertThat(metaSettings.getInt(MetaKeys.LAST_USED_GEOPOLY_INTERVAL), equalTo(60))
+        assertThat(createViewModel(metaSettings).interval, equalTo(60))
     }
 
     @Test
@@ -161,7 +139,7 @@ class GeoPolyViewModelTest {
         val viewModel = createViewModel(metaSettings)
 
         viewModel.setAccuracyThreshold(15)
-        assertThat(metaSettings.getInt(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD), equalTo(15))
+        assertThat(createViewModel(metaSettings).accuracyThreshold, equalTo(15))
     }
 
     private fun createViewModel(metaSettings: InMemSettings): GeoPolyViewModel {

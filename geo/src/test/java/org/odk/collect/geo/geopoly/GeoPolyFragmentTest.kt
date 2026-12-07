@@ -3,6 +3,7 @@ package org.odk.collect.geo.geopoly
 import android.app.Application
 import android.widget.Spinner
 import androidx.activity.OnBackPressedDispatcher
+import androidx.fragment.app.testing.FragmentScenario
 import androidx.lifecycle.MutableLiveData
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
@@ -10,6 +11,7 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
+import androidx.test.espresso.matcher.ViewMatchers.isChecked
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -58,7 +60,6 @@ import org.odk.collect.maps.layers.ReferenceLayerRepository
 import org.odk.collect.material.MaterialProgressDialogFragment
 import org.odk.collect.settings.InMemSettingsProvider
 import org.odk.collect.settings.SettingsProvider
-import org.odk.collect.settings.keys.MetaKeys
 import org.odk.collect.strings.R.string
 import org.odk.collect.testshared.EspressoAssertions
 import org.odk.collect.testshared.EspressoAssertions.assertNotVisible
@@ -247,14 +248,12 @@ class GeoPolyFragmentTest {
 
     @Test
     fun beforeStartingInput_accuracyIsNotCheckedAgainstLastSavedThreshold() {
-        settingsProvider.getMetaSettings().apply {
-            save(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE, "AUTOMATIC")
-            save(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, 3)
-        }
-
-        launcherRule.launchInContainer {
+        val scenario = launcherRule.launchInContainer {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
+        startAutomaticInput(scenario, intervalIndex = 1, accuracyThresholdIndex = 1)
+
+        launchNewInstance(scenario)
 
         val improving = LocationAccuracy.Improving(8.0f)
         locationTracker.currentLocation = Location(1.0, 1.0, accuracy = improving.value)
@@ -1169,50 +1168,9 @@ class GeoPolyFragmentTest {
         val scenario = launcherRule.launchInContainer {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
+        startAutomaticInput(scenario, intervalIndex = 1, accuracyThresholdIndex = 1)
 
-        onView(withId(R.id.play)).perform(click())
-        onView(withId(R.id.automatic_mode)).inRoot(isDialog()).perform(click())
-        scenario.onFragment {
-            val dialog = getFragmentByClass(it.childFragmentManager, GeoPolySettingsDialogFragment::class.java)!!.dialog!!
-            dialog.findViewById<Spinner>(R.id.auto_interval).setSelection(1)
-            dialog.findViewById<Spinner>(R.id.accuracy_threshold).setSelection(1)
-        }
-        EspressoInteractions.clickOn(withText(string.start), root = isDialog())
-
-        val metaSettings = settingsProvider.getMetaSettings()
-        assertThat(metaSettings.getString(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE), equalTo("AUTOMATIC"))
-        assertThat(metaSettings.getInt(MetaKeys.LAST_USED_GEOPOLY_INTERVAL), equalTo(5))
-        assertThat(metaSettings.getInt(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD), equalTo(3))
-    }
-
-    @Test
-    fun cancellingInputMethodDialog_doesNotSaveInputMethod() {
-        launcherRule.launchInContainer {
-            GeoPolyFragment({ OnBackPressedDispatcher() })
-        }
-
-        onView(withId(R.id.play)).perform(click())
-        onView(withId(R.id.automatic_mode)).inRoot(isDialog()).perform(click())
-        EspressoInteractions.clickOn(withText(string.cancel), root = isDialog())
-
-        val metaSettings = settingsProvider.getMetaSettings()
-        assertThat(metaSettings.contains(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE), equalTo(false))
-        assertThat(metaSettings.contains(MetaKeys.LAST_USED_GEOPOLY_INTERVAL), equalTo(false))
-        assertThat(metaSettings.contains(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD), equalTo(false))
-    }
-
-    @Test
-    fun startingInput_usesLastSavedInputMethod() {
-        settingsProvider.getMetaSettings().apply {
-            save(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE, "AUTOMATIC")
-            save(MetaKeys.LAST_USED_GEOPOLY_INTERVAL, 5)
-            save(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, 3)
-        }
-
-        launcherRule.launchInContainer {
-            GeoPolyFragment({ OnBackPressedDispatcher() })
-        }
-
+        launchNewInstance(scenario)
         onView(withId(R.id.play)).perform(click())
         EspressoInteractions.clickOn(withText(string.start), root = isDialog())
 
@@ -1224,20 +1182,22 @@ class GeoPolyFragmentTest {
     }
 
     @Test
-    fun startingInput_usesDefaultIntervalAndAccuracyThreshold_whenSavedValuesAreNotAvailableOptions() {
-        settingsProvider.getMetaSettings().apply {
-            save(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE, "AUTOMATIC")
-            save(MetaKeys.LAST_USED_GEOPOLY_INTERVAL, 7)
-            save(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, 7)
-        }
-
-        launcherRule.launchInContainer {
+    fun cancellingInputMethodDialog_doesNotSaveInputMethod() {
+        val scenario = launcherRule.launchInContainer {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
 
         onView(withId(R.id.play)).perform(click())
-        EspressoInteractions.clickOn(withText(string.start), root = isDialog())
+        onView(withId(R.id.automatic_mode)).inRoot(isDialog()).perform(click())
+        setAutomaticOptions(scenario, intervalIndex = 1, accuracyThresholdIndex = 1)
+        EspressoInteractions.clickOn(withText(string.cancel), root = isDialog())
 
+        launchNewInstance(scenario)
+        onView(withId(R.id.play)).perform(click())
+        onView(withId(R.id.placement_mode)).inRoot(isDialog()).check(matches(isChecked()))
+
+        onView(withId(R.id.automatic_mode)).inRoot(isDialog()).perform(click())
+        EspressoInteractions.clickOn(withText(string.start), root = isDialog())
         assertVisible(
             withText(
                 application.getString(string.collection_status_auto_seconds_accuracy, 0, 20, 10)
@@ -1279,6 +1239,41 @@ class GeoPolyFragmentTest {
                 }
             })
             .build()
+    }
+
+    private fun startAutomaticInput(
+        scenario: FragmentScenario<GeoPolyFragment>,
+        intervalIndex: Int,
+        accuracyThresholdIndex: Int
+    ) {
+        onView(withId(R.id.play)).perform(click())
+        onView(withId(R.id.automatic_mode)).inRoot(isDialog()).perform(click())
+        setAutomaticOptions(scenario, intervalIndex, accuracyThresholdIndex)
+        EspressoInteractions.clickOn(withText(string.start), root = isDialog())
+    }
+
+    private fun setAutomaticOptions(
+        scenario: FragmentScenario<GeoPolyFragment>,
+        intervalIndex: Int,
+        accuracyThresholdIndex: Int
+    ) {
+        scenario.onFragment {
+            val dialog = getFragmentByClass(it.childFragmentManager, GeoPolySettingsDialogFragment::class.java)!!.dialog!!
+            dialog.findViewById<Spinner>(R.id.auto_interval).setSelection(intervalIndex)
+            dialog.findViewById<Spinner>(R.id.accuracy_threshold).setSelection(accuracyThresholdIndex)
+        }
+    }
+
+    /**
+     * Closes [previous] (clearing its view model) and launches a new [GeoPolyFragment]
+     * that shares the same dependencies (including settings) but not in-memory state.
+     */
+    private fun launchNewInstance(previous: FragmentScenario<GeoPolyFragment>) {
+        previous.close()
+        overrideDependencies(FakeMapFragment(ready = true))
+        launcherRule.launchInContainer {
+            GeoPolyFragment({ OnBackPressedDispatcher() })
+        }
     }
 
     private fun startInput(mode: Int? = null) {
