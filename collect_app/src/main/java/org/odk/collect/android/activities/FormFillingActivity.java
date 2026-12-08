@@ -976,7 +976,7 @@ public class FormFillingActivity extends LocalizedActivity implements CollectCom
     }
 
     /**
-     * Clears the answer on the screen.
+     * Clears the answer. Geo answers are saved immediately as their map dialogs read from the form.
      */
     private void clearAnswer(QuestionWidget qw) {
         if (qw instanceof GeoPolyWidget || qw instanceof GeoPointWidget) {
