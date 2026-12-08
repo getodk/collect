@@ -107,8 +107,8 @@ class OfflineLayerTest {
     }
 
     /**
-     * Halfway down the left edge, the map is far from the line (bottom left to top right),
-     * the map's buttons (right side) and the scale bar (top left).
+     * Get the color at the vertical middle of the map, towards the left. This ensures the color comes
+     * from the offline layer rather than from the line or the UI (map buttons, scale bar, etc).
      */
     private fun Bitmap.leftEdgeColor() = getPixel(width / 20, height / 2)
 
