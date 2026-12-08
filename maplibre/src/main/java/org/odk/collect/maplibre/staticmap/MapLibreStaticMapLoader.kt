@@ -3,7 +3,9 @@ package org.odk.collect.maplibre.staticmap
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Color
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.Style
@@ -86,11 +88,13 @@ class MapLibreStaticMapLoader(context: Context) : StaticMapLoader {
         trace: TraceDescription,
         width: Int,
         height: Int
-    ): Bitmap? {
+    ): Bitmap? = withContext(Dispatchers.Main) {
         val bounds = bounds(trace)
-        val tiles = GoogleMapTilesClient.getTiles(MapLibreSupport.httpClient, MapLibreSupport.GOOGLE_TILES_HOST, apiKey, configuration.basemapStyle, estimateZoom(bounds, width), bounds)
+        val tiles = withContext(Dispatchers.IO) {
+            GoogleMapTilesClient.getTiles(MapLibreSupport.httpClient, MapLibreSupport.GOOGLE_TILES_HOST, apiKey, configuration.basemapStyle, estimateZoom(bounds, width), bounds)
+        }
 
-        return if (tiles == null) {
+        if (tiles == null) {
             blankSnapshot(configuration, trace, width, height)
         } else {
             snapshot(googleBasemapStyle(tiles), configuration, cache, trace, width, height)
