@@ -41,13 +41,13 @@ class OfflineLayerTest {
     }
 
     @Test
-    fun showsOfflineLayerZoomedInBeyondItsMaxZoom() {
-        assertShowsOfflineLayer(ProjectKeys.BASEMAP_SOURCE_OSM)
+    fun showsOfflineLayerZoomedInBeyondItsMaxZoomOnGoogleMaps() {
+        assertShowsOfflineLayer(ProjectKeys.BASEMAP_SOURCE_GOOGLE)
     }
 
     @Test
-    fun showsOfflineLayerZoomedInBeyondItsMaxZoomOnGoogleMaps() {
-        assertShowsOfflineLayer(ProjectKeys.BASEMAP_SOURCE_GOOGLE)
+    fun showsOfflineLayerZoomedInBeyondItsMaxZoomOnMapbox() {
+        assertShowsOfflineLayer(ProjectKeys.BASEMAP_SOURCE_MAPBOX)
     }
 
     /**
