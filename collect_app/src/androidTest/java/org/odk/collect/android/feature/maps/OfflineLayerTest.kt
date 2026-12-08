@@ -22,7 +22,6 @@ import org.odk.collect.android.support.pages.Page
 import org.odk.collect.android.support.rules.CollectTestRule
 import org.odk.collect.android.support.rules.TestRuleChain.chain
 import org.odk.collect.android.widgets.geo.StaticMapSemantics
-import org.odk.collect.maplibre.MapLibreSupport
 import org.odk.collect.settings.keys.ProjectKeys
 import org.odk.collect.strings.R.string
 import org.odk.collect.testshared.AssertionFramework
@@ -41,18 +40,27 @@ class OfflineLayerTest {
         DaggerUtils.getComponent(ApplicationProvider.getApplicationContext<Application>())
     }
 
+    @Test
+    fun showsOfflineLayerZoomedInBeyondItsMaxZoom() {
+        assertShowsOfflineLayer(ProjectKeys.BASEMAP_SOURCE_OSM)
+    }
+
+    @Test
+    fun showsOfflineLayerZoomedInBeyondItsMaxZoomOnGoogleMaps() {
+        assertShowsOfflineLayer(ProjectKeys.BASEMAP_SOURCE_GOOGLE)
+    }
+
     /**
      * The layer only has one solid color tile at zoom 0 (and declares maxzoom 0), so at any zoom
      * above 0 it only shows up if the map knows the layer's max zoom and scales up the zoom 0 tile
      * instead of asking for tiles the layer doesn't have.
      */
-    @Test
-    fun showsOfflineLayerZoomedInBeyondItsMaxZoom() {
-        assertThat("MapLibre isn't available on this device (x86?)", MapLibreSupport.isAvailable(), equalTo(true))
-
+    private fun assertShowsOfflineLayer(basemapSource: String) {
         rule.startAtMainMenu()
             .also {
-                setUpOsmBasemap()
+                component.settingsProvider()
+                    .getUnprotectedSettings()
+                    .save(ProjectKeys.KEY_BASEMAP_SOURCE, basemapSource)
                 setUpOfflineLayer()
             }
             .copyForm("geotrace-with-answer.xml")
@@ -61,12 +69,6 @@ class OfflineLayerTest {
             .clickOnString(string.view_or_change_line, AssertionFramework.COMPOSE)
             .checkIsIdDisplayed(org.odk.collect.geo.R.id.zoom)
             .also { assertInteractiveMapShowsLayer() }
-    }
-
-    private fun setUpOsmBasemap() {
-        component.settingsProvider()
-            .getUnprotectedSettings()
-            .save(ProjectKeys.KEY_BASEMAP_SOURCE, ProjectKeys.BASEMAP_SOURCE_OSM)
     }
 
     private fun setUpOfflineLayer() {
