@@ -87,7 +87,7 @@ class OfflineLayerTest {
         SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
             db.execSQL("CREATE TABLE metadata (name TEXT, value TEXT)")
             db.execSQL("CREATE TABLE tiles (zoom_level INTEGER, tile_column INTEGER, tile_row INTEGER, tile_data BLOB)")
-            db.execSQL("INSERT INTO metadata VALUES ('minzoom', '0'), ('maxzoom', '0')")
+            db.execSQL("INSERT INTO metadata VALUES ('name', 'Solid color'), ('format', 'png'), ('minzoom', '0'), ('maxzoom', '0')")
             db.execSQL("INSERT INTO tiles VALUES (0, 0, 0, ?)", arrayOf(tile))
         }
     }
