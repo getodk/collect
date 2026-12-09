@@ -44,4 +44,9 @@ dependencies {
 
     implementation(libs.dagger)
     ksp(libs.daggerCompiler)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.androidxTestExtJunit)
+    testImplementation(libs.hamcrest)
+    testImplementation(libs.robolectric)
 }
