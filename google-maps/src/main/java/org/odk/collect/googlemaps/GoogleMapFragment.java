@@ -20,7 +20,9 @@ import static org.odk.collect.maps.traces.TraceDescriptionKt.getMarkersForPoints
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Point;
+import android.graphics.RectF;
 import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
@@ -36,6 +38,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.gms.maps.CameraUpdate;
 import com.google.android.gms.maps.CameraUpdateFactory;
 import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.Projection;
 import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.BitmapDescriptor;
 import com.google.android.gms.maps.model.CameraPosition;
@@ -65,6 +68,7 @@ import org.odk.collect.maps.circles.CircleDescription;
 import org.odk.collect.maps.layers.MbtilesFile;
 import org.odk.collect.maps.layers.ReferenceLayerRepository;
 import org.odk.collect.maps.markers.MarkerDescription;
+import org.odk.collect.maps.markers.MarkerIconCreator;
 import org.odk.collect.maps.markers.MarkerIconDescription;
 import org.odk.collect.maps.traces.LineDescription;
 import org.odk.collect.maps.traces.PolygonDescription;
@@ -87,7 +91,7 @@ import timber.log.Timber;
 
 public class GoogleMapFragment extends MapViewModelMapFragment implements
         GoogleMap.OnMapClickListener, GoogleMap.OnMapLongClickListener,
-        GoogleMap.OnMarkerClickListener, GoogleMap.OnMarkerDragListener,
+        GoogleMap.OnMarkerClickListener,
         GoogleMap.OnPolylineClickListener, GoogleMap.OnPolygonClickListener {
 
     // Bundle keys understood by applyConfig().
@@ -107,6 +111,7 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
     private PointListener longPressListener;
     private FeatureListener featureClickListener;
     private FeatureListener dragEndListener;
+    private Marker draggedMarker;
 
     private int nextFeatureId = 1;
     private final Map<Integer, MapFeature> features = new HashMap<>();
@@ -129,6 +134,38 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
 
         scaleView = view.findViewById(R.id.scale_view);
 
+        MapTouchLayout mapTouchLayout = view.findViewById(R.id.map_touch_layout);
+        mapTouchLayout.setMarkerDragListener(new MapTouchLayout.MarkerDragListener() {
+            @Override
+            public boolean onTouchDown(float x, float y) {
+                draggedMarker = findDraggableMarker(x, y);
+                return draggedMarker != null;
+            }
+
+            @Override
+            public void onDrag(float x, float y) {
+                if (isDraggedMarkerOnMap()) {
+                    Point touchLocation = new Point(Math.round(x), Math.round(y));
+                    draggedMarker.setPosition(map.getProjection().fromScreenLocation(touchLocation));
+                    onMarkerDrag(draggedMarker);
+                }
+            }
+
+            @Override
+            public void onDragEnd() {
+                if (isDraggedMarkerOnMap()) {
+                    onMarkerDragEnd(draggedMarker);
+                }
+                draggedMarker = null;
+            }
+
+            // The marker is removed when its feature is redrawn mid-drag (e.g. in automatic
+            // recording) and then it no longer belongs to any feature
+            private boolean isDraggedMarkerOnMap() {
+                return draggedMarker != null && getFeatureId(draggedMarker) != -1;
+            }
+        });
+
         SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.map);
         mapFragment.getMapAsync((GoogleMap googleMap) -> {
             if (googleMap == null) {
@@ -145,7 +182,6 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
             googleMap.setOnMarkerClickListener(this);
             googleMap.setOnPolylineClickListener(this);
             googleMap.setOnPolygonClickListener(this);
-            googleMap.setOnMarkerDragListener(this);
             googleMap.getUiSettings().setCompassEnabled(true);
             // Don't show the blue dot on the map; we'll draw crosshairs instead.
             googleMap.setMyLocationEnabled(false);
@@ -397,6 +433,10 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
 
     @Override
     public void onMapLongClick(LatLng latLng) {
+        if (draggedMarker != null) {
+            return; // the touch started on a draggable marker, so it's a drag rather than a long press
+        }
+
         if (longPressListener != null) {
             longPressListener.onPoint(fromLatLng(latLng));
         }
@@ -420,8 +460,8 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
     }
 
     private LatLng getTapLocation(Marker marker) {
-        TapRecorder tapRecorder = requireView().findViewById(R.id.tap_recorder);
-        Point tap = tapRecorder.consumeLastTap();
+        MapTouchLayout mapTouchLayout = requireView().findViewById(R.id.map_touch_layout);
+        Point tap = mapTouchLayout.consumeLastTap();
         if (tap != null) {
             return map.getProjection().fromScreenLocation(tap);
         } else {
@@ -443,16 +483,7 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         }
     }
 
-    @Override
-    public void onMarkerDragStart(Marker marker) {
-        // When dragging starts, GoogleMap makes the marker jump up to move it
-        // out from under the user's finger; whenever a marker moves, we have
-        // to update its corresponding feature.
-        updateFeature(getFeatureId(marker));
-    }
-
-    @Override
-    public void onMarkerDrag(Marker marker) {
+    private void onMarkerDrag(Marker marker) {
         // When a marker is manually dragged, the position is no longer
         // obtained from a GPS reading, so the altitude and standard deviation
         // fields are no longer meaningful; reset them to zero.
@@ -460,8 +491,7 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         updateFeature(getFeatureId(marker));
     }
 
-    @Override
-    public void onMarkerDragEnd(Marker marker) {
+    private void onMarkerDragEnd(Marker marker) {
         int featureId = getFeatureId(marker);
         updateFeature(featureId);
         if (dragEndListener != null && featureId != -1) {
@@ -608,6 +638,34 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         return -1;  // not found
     }
 
+    private @Nullable Marker findDraggableMarker(float x, float y) {
+        if (map == null) {
+            return null;
+        }
+
+        // The last match is drawn on top
+        Marker draggableMarker = null;
+        Projection projection = map.getProjection();
+        for (MapFeature feature : features.values()) {
+            for (Marker marker : feature.getMarkers()) {
+                MarkerDescription markerDescription = (MarkerDescription) marker.getTag();
+                if (markerDescription.isDraggable() && isOnIcon(projection, marker, markerDescription, x, y)) {
+                    draggableMarker = marker;
+                }
+            }
+        }
+
+        return draggableMarker;
+    }
+
+    private boolean isOnIcon(Projection projection, Marker marker, MarkerDescription markerDescription, float x, float y) {
+        Bitmap icon = MarkerIconCreator.getMarkerIcon(requireContext(), markerDescription.getIconDescription());
+        Point location = projection.toScreenLocation(marker.getPosition());
+        float left = location.x - icon.getWidth() * getIconAnchorValueX(markerDescription.getIconAnchor());
+        float top = location.y - icon.getHeight() * getIconAnchorValueY(markerDescription.getIconAnchor());
+        return new RectF(left, top, left + icon.getWidth(), top + icon.getHeight()).contains(x, y);
+    }
+
     private void updateFeature(int featureId) {
         MapFeature feature = features.get(featureId);
         if (feature != null) {
@@ -623,14 +681,17 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         // A Marker's position is a LatLng with just latitude and longitude
         // fields.  We need to store the point's altitude and standard
         // deviation values somewhere, so they go in the marker's snippet.
-        return map.addMarker(new MarkerOptions()
+        Marker marker = map.addMarker(new MarkerOptions()
                 .position(toLatLng(markerDescription.getPoint()))
                 .snippet(markerDescription.getPoint().altitude + ";" + markerDescription.getPoint().accuracy)
-                .draggable(markerDescription.isDraggable())
                 .icon(getBitmapDescriptor(context, markerDescription.getIconDescription()))
                 .anchor(getIconAnchorValueX(markerDescription.getIconAnchor()), getIconAnchorValueY(markerDescription.getIconAnchor()))  // center the icon on the position
                 .zIndex(getZIndex(markerDescription.getIconDescription().getBackground()))
         );
+
+        // Not .draggable() as MapTouchLayout handles dragging, using the description in the tag
+        marker.setTag(markerDescription);
+        return marker;
     }
 
     private static int getZIndex(boolean background) {
@@ -726,6 +787,13 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
          * Removes the feature from the map, leaving it no longer usable.
          */
         void dispose();
+
+        /**
+         * Returns the markers that make up this feature.
+         */
+        default List<Marker> getMarkers() {
+            return Collections.emptyList();
+        }
     }
 
     private static class MarkerFeature implements MapFeature {
@@ -758,6 +826,11 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
 
         public boolean ownsMarker(Marker givenMarker) {
             return marker.equals(givenMarker);
+        }
+
+        @Override
+        public List<Marker> getMarkers() {
+            return Collections.singletonList(marker);
         }
 
         public boolean ownsPolyline(Polyline givenPolyline) {
@@ -880,6 +953,11 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         }
 
         @Override
+        public List<Marker> getMarkers() {
+            return markers;
+        }
+
+        @Override
         public boolean ownsPolyline(Polyline givenPolyline) {
             return polyline.equals(givenPolyline);
         }
@@ -962,6 +1040,11 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         @Override
         public boolean ownsMarker(Marker givenMarker) {
             return markers.contains(givenMarker);
+        }
+
+        @Override
+        public List<Marker> getMarkers() {
+            return markers;
         }
 
         @Override
