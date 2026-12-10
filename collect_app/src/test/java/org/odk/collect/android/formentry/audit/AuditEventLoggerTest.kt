@@ -117,14 +117,14 @@ class AuditEventLoggerTest {
         val location1 = mock<Location>()
         whenever(location1.latitude).thenReturn(54.380746599999995)
         whenever(location1.longitude).thenReturn(18.606523)
-        whenever(location1.accuracy).thenReturn(2f)
+        whenever(location1.accuracy).thenReturn(1f)
         whenever(location1.time).thenReturn(0L)
         auditEventLogger.addLocation(location1)
 
         val location2 = mock<Location>()
         whenever(location2.latitude).thenReturn(54.37971080550665)
         whenever(location2.longitude).thenReturn(18.612874470947304)
-        whenever(location2.accuracy).thenReturn(1f)
+        whenever(location2.accuracy).thenReturn(2f)
         whenever(location2.time).thenReturn(61 * 1000L)
         auditEventLogger.addLocation(location2)
 
