@@ -1,8 +1,5 @@
 package org.odk.collect.geo.geopoly;
 
-import static org.odk.collect.geo.geopoly.GeoPolyViewModel.ACCURACY_THRESHOLD_OPTIONS;
-import static org.odk.collect.geo.geopoly.GeoPolyViewModel.INTERVAL_OPTIONS;
-
 import android.app.Dialog;
 import android.os.Bundle;
 import android.view.View;
@@ -18,8 +15,6 @@ import androidx.fragment.app.DialogFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.odk.collect.geo.R;
-
-import kotlin.collections.ArraysKt;
 
 public class GeoPolySettingsDialogFragment extends DialogFragment {
 
@@ -61,9 +56,10 @@ public class GeoPolySettingsDialogFragment extends DialogFragment {
             }
         });
 
-        String[] options = new String[INTERVAL_OPTIONS.length];
-        for (int i = 0; i < INTERVAL_OPTIONS.length; i++) {
-            options[i] = formatInterval(INTERVAL_OPTIONS[i]);
+        Interval[] intervals = Interval.values();
+        String[] options = new String[intervals.length];
+        for (int i = 0; i < intervals.length; i++) {
+            options[i] = formatInterval(intervals[i].getSeconds());
         }
         populateSpinner(autoInterval, options);
 
@@ -76,16 +72,17 @@ public class GeoPolySettingsDialogFragment extends DialogFragment {
             @Override public void onNothingSelected(AdapterView<?> parent) { }
         });
 
-        options = new String[ACCURACY_THRESHOLD_OPTIONS.length];
-        for (int i = 0; i < ACCURACY_THRESHOLD_OPTIONS.length; i++) {
-            options[i] = formatAccuracyThreshold(ACCURACY_THRESHOLD_OPTIONS[i]);
+        AccuracyThreshold[] accuracyThresholds = AccuracyThreshold.values();
+        options = new String[accuracyThresholds.length];
+        for (int i = 0; i < accuracyThresholds.length; i++) {
+            options[i] = formatAccuracyThreshold(accuracyThresholds[i].getMeters());
         }
         populateSpinner(accuracyThreshold, options);
 
         if (checkedRadioButtonId == -1) {
             checkedRadioButtonId = callback.getCheckedId();
-            intervalIndex = ArraysKt.indexOf(INTERVAL_OPTIONS, callback.getInterval());
-            accuracyThresholdIndex = ArraysKt.indexOf(ACCURACY_THRESHOLD_OPTIONS, callback.getAccuracyThreshold());
+            intervalIndex = callback.getInterval().ordinal();
+            accuracyThresholdIndex = callback.getAccuracyThreshold().ordinal();
 
             radioGroup.check(checkedRadioButtonId);
             autoInterval.setSelection(intervalIndex);
@@ -97,8 +94,8 @@ public class GeoPolySettingsDialogFragment extends DialogFragment {
                 .setView(settingsView)
                 .setPositiveButton(getString(org.odk.collect.strings.R.string.start), (dialog, id) -> {
                     callback.updateRecordingMode(radioGroup.getCheckedRadioButtonId());
-                    callback.setInterval(INTERVAL_OPTIONS[intervalIndex]);
-                    callback.setAccuracyThreshold(ACCURACY_THRESHOLD_OPTIONS[accuracyThresholdIndex]);
+                    callback.setInterval(intervals[intervalIndex]);
+                    callback.setAccuracyThreshold(accuracyThresholds[accuracyThresholdIndex]);
                     callback.startInput();
                     dismiss();
                 })
@@ -136,10 +133,10 @@ public class GeoPolySettingsDialogFragment extends DialogFragment {
         void updateRecordingMode(int checkedId);
 
         int getCheckedId();
-        int getInterval();
-        int getAccuracyThreshold();
+        Interval getInterval();
+        AccuracyThreshold getAccuracyThreshold();
 
-        void setInterval(int interval);
-        void setAccuracyThreshold(int accuracyThreshold);
+        void setInterval(Interval interval);
+        void setAccuracyThreshold(AccuracyThreshold accuracyThreshold);
     }
 }

@@ -381,19 +381,19 @@ class GeoPolyFragment @JvmOverloads constructor(
         }
     }
 
-    override fun getInterval(): Int {
+    override fun getInterval(): Interval {
         return viewModel.interval
     }
 
-    override fun getAccuracyThreshold(): Int {
+    override fun getAccuracyThreshold(): AccuracyThreshold {
         return viewModel.accuracyThreshold
     }
 
-    override fun setInterval(interval: Int) {
+    override fun setInterval(interval: Interval) {
         viewModel.setInterval(interval)
     }
 
-    override fun setAccuracyThreshold(accuracyThreshold: Int) {
+    override fun setAccuracyThreshold(accuracyThreshold: AccuracyThreshold) {
         viewModel.setAccuracyThreshold(accuracyThreshold)
     }
 
@@ -423,12 +423,12 @@ class GeoPolyFragment @JvmOverloads constructor(
             return true
         }
 
-        return location.accuracy <= viewModel.accuracyThreshold
+        return location.accuracy <= viewModel.accuracyThreshold.meters
     }
 
     private val isAccuracyThresholdActive: Boolean
         get() {
-            val meters: Int = viewModel.accuracyThreshold
+            val meters: Int = viewModel.accuracyThreshold.meters
             return viewModel.inputActive.value &&
                 viewModel.recordingMode == RecordingMode.AUTOMATIC &&
                 meters > 0
@@ -468,9 +468,9 @@ class GeoPolyFragment @JvmOverloads constructor(
 
         // GPS status
         val usingThreshold = this.isAccuracyThresholdActive
-        val seconds: Int = viewModel.interval
+        val seconds: Int = viewModel.interval.seconds
         val minutes = seconds / 60
-        val meters: Int = viewModel.accuracyThreshold
+        val meters: Int = viewModel.accuracyThreshold.meters
 
         binding.collectionStatus.text = if (!viewModel.inputActive.value) {
             getString(org.odk.collect.strings.R.string.collection_status_paused, numPoints)

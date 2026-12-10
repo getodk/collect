@@ -97,14 +97,8 @@ class GeoPolyViewModelTest {
     fun `#interval and #accuracyThreshold are defaults when nothing is saved`() {
         val viewModel = createViewModel(InMemSettings())
 
-        assertThat(viewModel.interval, equalTo(20))
-        assertThat(viewModel.accuracyThreshold, equalTo(10))
-    }
-
-    @Test
-    fun `#interval and #accuracyThreshold are defaults when saved values are not available options`() {
-        assertThat(GeoPolyViewModel.intervalFrom(7), equalTo(20))
-        assertThat(GeoPolyViewModel.accuracyThresholdFrom(7), equalTo(10))
+        assertThat(viewModel.interval, equalTo(Interval.TWENTY_SECONDS))
+        assertThat(viewModel.accuracyThreshold, equalTo(AccuracyThreshold.TEN_METERS))
     }
 
     @Test
@@ -112,8 +106,8 @@ class GeoPolyViewModelTest {
         val metaSettings = InMemSettings()
         val viewModel = createViewModel(metaSettings)
 
-        viewModel.setInterval(60)
-        assertThat(createViewModel(metaSettings).interval, equalTo(60))
+        viewModel.setInterval(Interval.ONE_MINUTE)
+        assertThat(createViewModel(metaSettings).interval, equalTo(Interval.ONE_MINUTE))
     }
 
     @Test
@@ -121,8 +115,8 @@ class GeoPolyViewModelTest {
         val metaSettings = InMemSettings()
         val viewModel = createViewModel(metaSettings)
 
-        viewModel.setAccuracyThreshold(15)
-        assertThat(createViewModel(metaSettings).accuracyThreshold, equalTo(15))
+        viewModel.setAccuracyThreshold(AccuracyThreshold.FIFTEEN_METERS)
+        assertThat(createViewModel(metaSettings).accuracyThreshold, equalTo(AccuracyThreshold.FIFTEEN_METERS))
     }
 
     private fun createViewModel(metaSettings: InMemSettings): GeoPolyViewModel {
