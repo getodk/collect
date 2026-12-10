@@ -10,7 +10,6 @@ import org.mockito.Mockito.mock
 import org.odk.collect.androidshared.ui.DisplayString
 import org.odk.collect.androidtest.MainDispatcherRule
 import org.odk.collect.geo.support.FakeLocationTracker
-import org.odk.collect.settings.keys.MetaKeys
 import org.odk.collect.shared.settings.InMemSettings
 import org.odk.collect.testshared.getOrAwaitValue
 
@@ -87,12 +86,7 @@ class GeoPolyViewModelTest {
 
     @Test
     fun `#recordingMode is PLACEMENT when the saved recording mode is unknown`() {
-        val metaSettings = InMemSettings().apply {
-            save(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE, "UNKNOWN")
-        }
-
-        val viewModel = createViewModel(metaSettings)
-        assertThat(viewModel.recordingMode, equalTo(GeoPolyViewModel.RecordingMode.PLACEMENT))
+        assertThat(GeoPolyViewModel.RecordingMode.fromString("UNKNOWN"), equalTo(GeoPolyViewModel.RecordingMode.PLACEMENT))
     }
 
     @Test
@@ -114,14 +108,8 @@ class GeoPolyViewModelTest {
 
     @Test
     fun `#interval and #accuracyThreshold are defaults when saved values are not available options`() {
-        val metaSettings = InMemSettings().apply {
-            save(MetaKeys.LAST_USED_GEOPOLY_INTERVAL, 7)
-            save(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, 7)
-        }
-
-        val viewModel = createViewModel(metaSettings)
-        assertThat(viewModel.interval, equalTo(20))
-        assertThat(viewModel.accuracyThreshold, equalTo(10))
+        assertThat(GeoPolyViewModel.intervalFrom(7), equalTo(20))
+        assertThat(GeoPolyViewModel.accuracyThresholdFrom(7), equalTo(10))
     }
 
     @Test

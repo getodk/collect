@@ -27,21 +27,26 @@ class GeoPolyViewModel(
 ) : ViewModel() {
 
     enum class RecordingMode {
-        PLACEMENT, MANUAL, AUTOMATIC
+        PLACEMENT, MANUAL, AUTOMATIC;
+
+        companion object {
+            fun fromString(value: String?): RecordingMode {
+                return entries.find { it.name == value } ?: PLACEMENT
+            }
+        }
     }
 
-    var recordingMode: RecordingMode = metaSettings.getString(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE)
-        ?.let { saved -> RecordingMode.entries.find { it.name == saved } }
-        ?: RecordingMode.PLACEMENT
+    var recordingMode: RecordingMode =
+        RecordingMode.fromString(metaSettings.getString(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE))
         private set
 
-    var interval: Int = getLastUsedOption(
-        MetaKeys.LAST_USED_GEOPOLY_INTERVAL, INTERVAL_OPTIONS, DEFAULT_INTERVAL
+    var interval: Int = intervalFrom(
+        metaSettings.getInt(MetaKeys.LAST_USED_GEOPOLY_INTERVAL).takeIf { metaSettings.contains(MetaKeys.LAST_USED_GEOPOLY_INTERVAL) }
     )
         private set
 
-    var accuracyThreshold: Int = getLastUsedOption(
-        MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, ACCURACY_THRESHOLD_OPTIONS, DEFAULT_ACCURACY_THRESHOLD
+    var accuracyThreshold: Int = accuracyThresholdFrom(
+        metaSettings.getInt(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD).takeIf { metaSettings.contains(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD) }
     )
         private set
 
@@ -146,15 +151,6 @@ class GeoPolyViewModel(
         return points.value != originalPoints
     }
 
-    private fun getLastUsedOption(key: String, options: IntArray, default: Int): Int {
-        if (!metaSettings.contains(key)) {
-            return default
-        }
-
-        val saved = metaSettings.getInt(key)
-        return if (options.contains(saved)) saved else default
-    }
-
     data class GeoPoly(val points: List<MapPoint>, val isValid: Boolean)
 
     companion object {
@@ -169,5 +165,13 @@ class GeoPolyViewModel(
             0, 3, 5, 10, 15, 20
         )
         private const val DEFAULT_ACCURACY_THRESHOLD = 10
+
+        fun intervalFrom(value: Int?): Int {
+            return value?.takeIf { it in INTERVAL_OPTIONS } ?: DEFAULT_INTERVAL
+        }
+
+        fun accuracyThresholdFrom(value: Int?): Int {
+            return value?.takeIf { it in ACCURACY_THRESHOLD_OPTIONS } ?: DEFAULT_ACCURACY_THRESHOLD
+        }
     }
 }
