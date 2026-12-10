@@ -567,8 +567,6 @@
   <string name="show_how_to_modify_map">Miten karttaa muokataan</string>
   <!--Title for instructions on how to modify map features-->
   <string name="how_to_modify_map">Miten karttaa muokataan</string>
-  <!--Instruction in a list on how to move a point-->
-  <string name="long_press_to_move_point_info_item">Pitkä painallus pisteen siirtämiseksi</string>
   <!--Instruction in a list on how to remove the most recently added point-->
   <string name="remove_last_point_info_item">Poista viimeinen sijainti</string>
   <!--Instruction in a list on how to delete the current shape to start over-->
