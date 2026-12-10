@@ -261,6 +261,25 @@ class GeoPolyFragmentTest {
     }
 
     @Test
+    fun `recording points automatically without accuracy threshold records points with any accuracy`() {
+        val scenario = launcherRule.launchInContainer {
+            GeoPolyFragment({ OnBackPressedDispatcher() })
+        }
+
+        val improving = LocationAccuracy.Improving(100.0f)
+        locationTracker.currentLocation = Location(1.0, 1.0, accuracy = improving.value)
+        startAutomaticInput(scenario, Interval.FIVE_SECONDS, AccuracyThreshold.NONE)
+        scheduler.runForeground(0)
+
+        assertVisible(
+            withText(
+                application.getString(string.collection_status_auto_seconds, 1, Interval.FIVE_SECONDS.seconds)
+            )
+        )
+        onView(isAssignableFrom(AccuracyStatusView::class.java)).check(matches(hasAccuracy(improving)))
+    }
+
+    @Test
     fun `recording points automatically does not record faster than interval`() {
         launcherRule.launchInContainer {
             GeoPolyFragment({ OnBackPressedDispatcher() })
