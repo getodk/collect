@@ -205,6 +205,17 @@ public class AuditEventLoggerTest {
     }
 
     @Test
+    public void logEvent_withDeleteRepeat_setsEndTimeOfOpenQuestionEvent() {
+        AuditEventLogger auditEventLogger = new AuditEventLogger(testAuditConfig, testWriter, formController);
+
+        auditEventLogger.logEvent(QUESTION, false, 0);
+        auditEventLogger.logEvent(DELETE_REPEAT, true, 0);
+
+        assertEquals(2, testWriter.auditEvents.size());
+        assertTrue(testWriter.auditEvents.get(0).isEndTimeSet());
+    }
+
+    @Test
     public void testEventTypes() {
         AuditEventLogger auditEventLogger = new AuditEventLogger(testAuditConfig, testWriter, formController);
 
