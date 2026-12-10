@@ -419,19 +419,19 @@ class GeoPolyFragment @JvmOverloads constructor(
     }
 
     private fun isLocationAcceptable(location: Location): Boolean {
-        if (!this.isAccuracyThresholdActive) {
+        val meters = viewModel.accuracyThreshold.meters
+        if (!this.isAccuracyThresholdActive || meters == null) {
             return true
         }
 
-        return location.accuracy <= viewModel.accuracyThreshold.meters
+        return location.accuracy <= meters
     }
 
     private val isAccuracyThresholdActive: Boolean
         get() {
-            val meters: Int = viewModel.accuracyThreshold.meters
             return viewModel.inputActive.value &&
                 viewModel.recordingMode == RecordingMode.AUTOMATIC &&
-                meters > 0
+                viewModel.accuracyThreshold.meters != null
         }
 
     private fun removeLastPoint() {
@@ -470,7 +470,7 @@ class GeoPolyFragment @JvmOverloads constructor(
         val usingThreshold = this.isAccuracyThresholdActive
         val seconds: Int = viewModel.interval.seconds
         val minutes = seconds / 60
-        val meters: Int = viewModel.accuracyThreshold.meters
+        val meters = viewModel.accuracyThreshold.meters
 
         binding.collectionStatus.text = if (!viewModel.inputActive.value) {
             getString(org.odk.collect.strings.R.string.collection_status_paused, numPoints)

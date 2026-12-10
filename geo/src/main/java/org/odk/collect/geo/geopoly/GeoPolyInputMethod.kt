@@ -29,8 +29,8 @@ enum class Interval(val seconds: Int) {
     }
 }
 
-enum class AccuracyThreshold(val meters: Int) {
-    NONE(0),
+enum class AccuracyThreshold(val meters: Int?) {
+    NONE(null),
     THREE_METERS(3),
     FIVE_METERS(5),
     TEN_METERS(10),

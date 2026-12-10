@@ -87,9 +87,9 @@ class GeoPolyViewModel(
         recording = scheduler.repeat({ recordPoint(accuracyThreshold.meters) }, interval.seconds.toLong() * 1000)
     }
 
-    fun recordPoint(accuracyThreshold: Int = 0) {
+    fun recordPoint(accuracyThreshold: Int? = null) {
         locationTracker.getLocation().value?.let {
-            if (accuracyThreshold == 0 || it.accuracy <= accuracyThreshold) {
+            if (accuracyThreshold == null || it.accuracy <= accuracyThreshold) {
                 add(
                     MapPoint(
                         it.latitude,

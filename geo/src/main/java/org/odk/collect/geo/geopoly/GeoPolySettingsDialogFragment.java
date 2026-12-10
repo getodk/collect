@@ -122,10 +122,10 @@ public class GeoPolySettingsDialogFragment extends DialogFragment {
     }
 
     /** Formats an entry in the accuracy threshold dropdown. */
-    private String formatAccuracyThreshold(int meters) {
-        return meters > 0
-                ? getResources().getQuantityString(org.odk.collect.strings.R.plurals.number_of_meters, meters, meters)
-                : getString(org.odk.collect.strings.R.string.none);
+    private String formatAccuracyThreshold(Integer meters) {
+        return meters == null
+                ? getString(org.odk.collect.strings.R.string.none)
+                : getResources().getQuantityString(org.odk.collect.strings.R.plurals.number_of_meters, meters, meters);
     }
 
     public interface SettingsDialogCallback {
