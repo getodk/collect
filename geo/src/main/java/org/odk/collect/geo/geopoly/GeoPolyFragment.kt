@@ -420,11 +420,7 @@ class GeoPolyFragment @JvmOverloads constructor(
 
     private fun isLocationAcceptable(location: Location): Boolean {
         val meters = viewModel.accuracyThreshold.meters
-        if (!this.isAccuracyThresholdActive || meters == null) {
-            return true
-        }
-
-        return location.accuracy <= meters
+        return !isAccuracyThresholdActive || meters == null || location.accuracy <= meters
     }
 
     private val isAccuracyThresholdActive: Boolean
