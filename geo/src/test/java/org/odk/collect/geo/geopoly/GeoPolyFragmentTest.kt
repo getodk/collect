@@ -251,7 +251,7 @@ class GeoPolyFragmentTest {
         val scenario = launcherRule.launchInContainer {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
-        startAutomaticInput(scenario, intervalIndex = 1, accuracyThresholdIndex = 1)
+        startAutomaticInput(scenario, Interval.FIVE_SECONDS, AccuracyThreshold.THREE_METERS)
 
         launchNewInstance(scenario)
 
@@ -1168,7 +1168,7 @@ class GeoPolyFragmentTest {
         val scenario = launcherRule.launchInContainer {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
-        startAutomaticInput(scenario, intervalIndex = 1, accuracyThresholdIndex = 1)
+        startAutomaticInput(scenario, Interval.FIVE_SECONDS, AccuracyThreshold.THREE_METERS)
 
         launchNewInstance(scenario)
         onView(withId(R.id.play)).perform(click())
@@ -1176,7 +1176,12 @@ class GeoPolyFragmentTest {
 
         assertVisible(
             withText(
-                application.getString(string.collection_status_auto_seconds_accuracy, 0, 5, 3)
+                application.getString(
+                    string.collection_status_auto_seconds_accuracy,
+                    0,
+                    Interval.FIVE_SECONDS.seconds,
+                    AccuracyThreshold.THREE_METERS.meters
+                )
             )
         )
     }
@@ -1189,7 +1194,7 @@ class GeoPolyFragmentTest {
 
         onView(withId(R.id.play)).perform(click())
         onView(withId(R.id.automatic_mode)).inRoot(isDialog()).perform(click())
-        setAutomaticOptions(scenario, intervalIndex = 1, accuracyThresholdIndex = 1)
+        setAutomaticOptions(scenario, Interval.FIVE_SECONDS, AccuracyThreshold.THREE_METERS)
         EspressoInteractions.clickOn(withText(string.cancel), root = isDialog())
 
         launchNewInstance(scenario)
@@ -1243,24 +1248,24 @@ class GeoPolyFragmentTest {
 
     private fun startAutomaticInput(
         scenario: FragmentScenario<GeoPolyFragment>,
-        intervalIndex: Int,
-        accuracyThresholdIndex: Int
+        interval: Interval,
+        accuracyThreshold: AccuracyThreshold
     ) {
         onView(withId(R.id.play)).perform(click())
         onView(withId(R.id.automatic_mode)).inRoot(isDialog()).perform(click())
-        setAutomaticOptions(scenario, intervalIndex, accuracyThresholdIndex)
+        setAutomaticOptions(scenario, interval, accuracyThreshold)
         EspressoInteractions.clickOn(withText(string.start), root = isDialog())
     }
 
     private fun setAutomaticOptions(
         scenario: FragmentScenario<GeoPolyFragment>,
-        intervalIndex: Int,
-        accuracyThresholdIndex: Int
+        interval: Interval,
+        accuracyThreshold: AccuracyThreshold
     ) {
         scenario.onFragment {
             val dialog = getFragmentByClass(it.childFragmentManager, GeoPolySettingsDialogFragment::class.java)!!.dialog!!
-            dialog.findViewById<Spinner>(R.id.auto_interval).setSelection(intervalIndex)
-            dialog.findViewById<Spinner>(R.id.accuracy_threshold).setSelection(accuracyThresholdIndex)
+            dialog.findViewById<Spinner>(R.id.auto_interval).setSelection(interval.ordinal)
+            dialog.findViewById<Spinner>(R.id.accuracy_threshold).setSelection(accuracyThreshold.ordinal)
         }
     }
 
