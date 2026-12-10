@@ -92,4 +92,25 @@ class MappableItemsParserTest {
         )
         assertThat((mappableItems[0] as MappableItem.Polygon).fillColor, equalTo("#ffffff"))
     }
+
+    @Test
+    fun `choices without a value are not included in mappable items`() {
+        val choices = listOf(
+            selectChoice(
+                value = "",
+                item = treeElement(
+                    children = listOf(treeElement(GeoSelectChoiceElements.GEOMETRY, "12.0 -1.0 305 0"))
+                )
+            ),
+            selectChoice(
+                value = "b",
+                item = treeElement(
+                    children = listOf(treeElement(GeoSelectChoiceElements.GEOMETRY, "12.1 -1.0 305 0"))
+                )
+            )
+        )
+
+        val mappableItems = MappableItemsParser.parseChoices(choices)
+        assertThat(mappableItems.map { it.id }, equalTo(listOf(1L)))
+    }
 }
