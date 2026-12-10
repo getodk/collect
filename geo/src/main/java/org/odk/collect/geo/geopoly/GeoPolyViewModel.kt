@@ -14,20 +14,28 @@ import org.odk.collect.async.Cancellable
 import org.odk.collect.async.Scheduler
 import org.odk.collect.location.tracker.LocationTracker
 import org.odk.collect.maps.MapPoint
+import org.odk.collect.settings.keys.MetaKeys
+import org.odk.collect.shared.settings.Settings
 
 class GeoPolyViewModel(
     points: List<MapPoint>,
     retainMockAccuracy: Boolean,
     private val locationTracker: LocationTracker,
     private val scheduler: Scheduler,
+    private val metaSettings: Settings,
     val invalidMessage: LiveData<DisplayString?>
 ) : ViewModel() {
 
-    enum class RecordingMode {
-        PLACEMENT, MANUAL, AUTOMATIC
-    }
+    var recordingMode: RecordingMode =
+        RecordingMode.fromString(metaSettings.getString(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE))
+        private set
 
-    var recordingMode: RecordingMode = RecordingMode.PLACEMENT
+    var interval: Interval =
+        Interval.fromString(metaSettings.getString(MetaKeys.LAST_USED_GEOPOLY_INTERVAL))
+        private set
+
+    var accuracyThreshold: AccuracyThreshold =
+        AccuracyThreshold.fromString(metaSettings.getString(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD))
         private set
 
     private val _inputActive = MutableStateFlow(false)
@@ -54,7 +62,6 @@ class GeoPolyViewModel(
 
     val currentLocation = locationTracker.getLocation()
 
-    private var accuracyThreshold: Int = 0
     private var recording: Cancellable? = null
 
     init {
@@ -76,14 +83,13 @@ class GeoPolyViewModel(
         _points.value = points
     }
 
-    fun startRecording(accuracyThreshold: Int, interval: Long) {
-        this.accuracyThreshold = accuracyThreshold
-        recording = scheduler.repeat({ recordPoint(accuracyThreshold) }, interval)
+    fun startRecording() {
+        recording = scheduler.repeat({ recordPoint(accuracyThreshold.meters) }, interval.seconds.toLong() * 1000)
     }
 
-    fun recordPoint(accuracyThreshold: Int = 0) {
+    fun recordPoint(accuracyThreshold: Int? = null) {
         locationTracker.getLocation().value?.let {
-            if (accuracyThreshold == 0 || it.accuracy <= accuracyThreshold) {
+            if (accuracyThreshold == null || it.accuracy <= accuracyThreshold) {
                 add(
                     MapPoint(
                         it.latitude,
@@ -103,6 +109,17 @@ class GeoPolyViewModel(
 
     fun setRecordingMode(mode: RecordingMode) {
         recordingMode = mode
+        metaSettings.save(MetaKeys.LAST_USED_GEOPOLY_RECORDING_MODE, mode.name)
+    }
+
+    fun setInterval(interval: Interval) {
+        this.interval = interval
+        metaSettings.save(MetaKeys.LAST_USED_GEOPOLY_INTERVAL, interval.name)
+    }
+
+    fun setAccuracyThreshold(accuracyThreshold: AccuracyThreshold) {
+        this.accuracyThreshold = accuracyThreshold
+        metaSettings.save(MetaKeys.LAST_USED_GEOPOLY_ACCURACY_THRESHOLD, accuracyThreshold.name)
     }
 
     fun enableInput() {

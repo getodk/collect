@@ -42,6 +42,8 @@ public class GeoPolySettingsDialogFragmentTest {
         FragmentActivity activity = RobolectricHelpers.createThemedActivity(FragmentActivity.class);
         fragmentManager = activity.getSupportFragmentManager();
         callback = Mockito.mock(GeoPolySettingsDialogFragment.SettingsDialogCallback.class);
+        when(callback.getInterval()).thenReturn(Interval.ONE_SECOND);
+        when(callback.getAccuracyThreshold()).thenReturn(AccuracyThreshold.NONE);
         dialogFragment = new GeoPolySettingsDialogFragment(callback);
     }
 
@@ -94,8 +96,8 @@ public class GeoPolySettingsDialogFragmentTest {
         Spinner accuracyThreshold = dialog.findViewById(R.id.accuracy_threshold);
 
         radioGroup.check(sampleId);
-        autoInterval.setSelection(2);
-        accuracyThreshold.setSelection(2);
+        autoInterval.setSelection(Interval.TEN_SECONDS.ordinal());
+        accuracyThreshold.setSelection(AccuracyThreshold.FIVE_METERS.ordinal());
 
         dialog.getButton(DialogInterface.BUTTON_NEGATIVE).performClick();
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
@@ -103,8 +105,8 @@ public class GeoPolySettingsDialogFragmentTest {
 
         InOrder orderVerifier = Mockito.inOrder(callback);
         orderVerifier.verify(callback).updateRecordingMode(sampleId);
-        orderVerifier.verify(callback).setIntervalIndex(2);
-        orderVerifier.verify(callback).setAccuracyThresholdIndex(2);
+        orderVerifier.verify(callback).setInterval(Interval.TEN_SECONDS);
+        orderVerifier.verify(callback).setAccuracyThreshold(AccuracyThreshold.FIVE_METERS);
         orderVerifier.verify(callback).startInput();
     }
 
@@ -139,8 +141,8 @@ public class GeoPolySettingsDialogFragmentTest {
     @Test
     public void creatingDialog_showsCorrectView() {
         when(callback.getCheckedId()).thenReturn(sampleId);
-        when(callback.getIntervalIndex()).thenReturn(2);
-        when(callback.getAccuracyThresholdIndex()).thenReturn(2);
+        when(callback.getInterval()).thenReturn(Interval.TEN_SECONDS);
+        when(callback.getAccuracyThreshold()).thenReturn(AccuracyThreshold.FIVE_METERS);
 
         dialogFragment.show(fragmentManager, "TAG");
         RobolectricHelpers.runLooper();
@@ -149,7 +151,7 @@ public class GeoPolySettingsDialogFragmentTest {
 
         assertThat(dialog.findViewById(R.id.auto_options).getVisibility(), equalTo(VISIBLE));
         assertThat(((RadioGroup) dialog.findViewById(R.id.radio_group)).getCheckedRadioButtonId(), equalTo(sampleId));
-        assertThat(((Spinner) dialog.findViewById(R.id.auto_interval)).getSelectedItemPosition(), equalTo(2));
-        assertThat(((Spinner) dialog.findViewById(R.id.accuracy_threshold)).getSelectedItemPosition(), equalTo(2));
+        assertThat(((Spinner) dialog.findViewById(R.id.auto_interval)).getSelectedItemPosition(), equalTo(Interval.TEN_SECONDS.ordinal()));
+        assertThat(((Spinner) dialog.findViewById(R.id.accuracy_threshold)).getSelectedItemPosition(), equalTo(AccuracyThreshold.FIVE_METERS.ordinal()));
     }
 }

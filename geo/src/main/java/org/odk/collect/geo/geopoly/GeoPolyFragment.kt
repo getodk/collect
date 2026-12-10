@@ -81,12 +81,7 @@ class GeoPolyFragment @JvmOverloads constructor(
     @Inject
     lateinit var webPageService: WebPageService
 
-    private var previousState: Bundle? = null
-
     private var featureId = -1 // will be a positive featureId once map is ready
-    private var intervalIndex: Int = DEFAULT_INTERVAL_INDEX
-    private var accuracyThresholdIndex: Int = DEFAULT_ACCURACY_THRESHOLD_INDEX
-    private var mapInitialized = false
 
     private val onBackPressedCallback: OnBackPressedCallback =
         object : OnBackPressedCallback(true) {
@@ -113,6 +108,7 @@ class GeoPolyFragment @JvmOverloads constructor(
                     retainMockAccuracy,
                     locationTracker,
                     scheduler,
+                    settingsProvider.getMetaSettings(),
                     invalidMessage
                 )
             }
@@ -147,19 +143,6 @@ class GeoPolyFragment @JvmOverloads constructor(
         viewModel.points.asLiveData().observe(this) { setChangeResult(it) }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        previousState = savedInstanceState
-
-        if (savedInstanceState != null) {
-            intervalIndex = savedInstanceState.getInt(INTERVAL_INDEX_KEY, DEFAULT_INTERVAL_INDEX)
-            accuracyThresholdIndex = savedInstanceState.getInt(
-                ACCURACY_THRESHOLD_INDEX_KEY, DEFAULT_ACCURACY_THRESHOLD_INDEX
-            )
-        }
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val binding = GeopolyLayoutBinding.bind(view)
         val mapFragment: MapFragment = binding.mapContainer.getFragment()
@@ -176,24 +159,7 @@ class GeoPolyFragment @JvmOverloads constructor(
         }
     }
 
-    override fun onSaveInstanceState(state: Bundle) {
-        super.onSaveInstanceState(state)
-        if (!mapInitialized) {
-            // initMap() is called asynchronously, so map can be null if the activity
-            // is stopped (e.g. by screen rotation) before initMap() gets to run.
-            // In this case, preserve any provided instance state.
-            if (previousState != null) {
-                state.putAll(previousState)
-            }
-            return
-        }
-        state.putInt(INTERVAL_INDEX_KEY, intervalIndex)
-        state.putInt(ACCURACY_THRESHOLD_INDEX_KEY, accuracyThresholdIndex)
-    }
-
     fun initMap(map: MapFragment, binding: GeopolyLayoutBinding) {
-        mapInitialized = true
-
         binding.info.setOnClickListener { showInfoDialog(false) }
         binding.clear.setOnClickListener { showClearDialog() }
         binding.pause.setOnClickListener {
@@ -270,7 +236,7 @@ class GeoPolyFragment @JvmOverloads constructor(
 
                 if (location != null) {
                     val shouldFollowLocation =
-                        (inputActive ?: false) && viewModel.recordingMode != GeoPolyViewModel.RecordingMode.PLACEMENT
+                        (inputActive ?: false) && viewModel.recordingMode != RecordingMode.PLACEMENT
                     currentLocationDelegate.update(map, location.toMapPoint(), shouldFollowLocation)
 
                     binding.locationStatus.accuracy = if (isLocationAcceptable(location)) {
@@ -393,45 +359,42 @@ class GeoPolyFragment @JvmOverloads constructor(
 
     override fun startInput() {
         viewModel.enableInput()
-        if (viewModel.recordingMode == GeoPolyViewModel.RecordingMode.AUTOMATIC) {
-            viewModel.startRecording(
-                ACCURACY_THRESHOLD_OPTIONS[accuracyThresholdIndex],
-                INTERVAL_OPTIONS[intervalIndex].toLong() * 1000
-            )
+        if (viewModel.recordingMode == RecordingMode.AUTOMATIC) {
+            viewModel.startRecording()
         }
         updateUi()
     }
 
     override fun updateRecordingMode(id: Int) {
         when (id) {
-            R.id.placement_mode -> viewModel.setRecordingMode(GeoPolyViewModel.RecordingMode.PLACEMENT)
-            R.id.manual_mode -> viewModel.setRecordingMode(GeoPolyViewModel.RecordingMode.MANUAL)
-            R.id.automatic_mode -> viewModel.setRecordingMode(GeoPolyViewModel.RecordingMode.AUTOMATIC)
+            R.id.placement_mode -> viewModel.setRecordingMode(RecordingMode.PLACEMENT)
+            R.id.manual_mode -> viewModel.setRecordingMode(RecordingMode.MANUAL)
+            R.id.automatic_mode -> viewModel.setRecordingMode(RecordingMode.AUTOMATIC)
         }
     }
 
     override fun getCheckedId(): Int {
         return when (viewModel.recordingMode) {
-            GeoPolyViewModel.RecordingMode.PLACEMENT -> R.id.placement_mode
-            GeoPolyViewModel.RecordingMode.MANUAL -> R.id.manual_mode
-            GeoPolyViewModel.RecordingMode.AUTOMATIC -> R.id.automatic_mode
+            RecordingMode.PLACEMENT -> R.id.placement_mode
+            RecordingMode.MANUAL -> R.id.manual_mode
+            RecordingMode.AUTOMATIC -> R.id.automatic_mode
         }
     }
 
-    override fun getIntervalIndex(): Int {
-        return intervalIndex
+    override fun getInterval(): Interval {
+        return viewModel.interval
     }
 
-    override fun getAccuracyThresholdIndex(): Int {
-        return accuracyThresholdIndex
+    override fun getAccuracyThreshold(): AccuracyThreshold {
+        return viewModel.accuracyThreshold
     }
 
-    override fun setIntervalIndex(intervalIndex: Int) {
-        this.intervalIndex = intervalIndex
+    override fun setInterval(interval: Interval) {
+        viewModel.setInterval(interval)
     }
 
-    override fun setAccuracyThresholdIndex(accuracyThresholdIndex: Int) {
-        this.accuracyThresholdIndex = accuracyThresholdIndex
+    override fun setAccuracyThreshold(accuracyThreshold: AccuracyThreshold) {
+        viewModel.setAccuracyThreshold(accuracyThreshold)
     }
 
     private fun cancel() {
@@ -450,24 +413,21 @@ class GeoPolyFragment @JvmOverloads constructor(
     }
 
     private fun onClick(point: MapPoint) {
-        if (viewModel.inputActive.value && viewModel.recordingMode == GeoPolyViewModel.RecordingMode.PLACEMENT) {
+        if (viewModel.inputActive.value && viewModel.recordingMode == RecordingMode.PLACEMENT) {
             viewModel.add(point)
         }
     }
 
     private fun isLocationAcceptable(location: Location): Boolean {
-        if (!this.isAccuracyThresholdActive) {
-            return true
-        }
-
-        return location.accuracy <= ACCURACY_THRESHOLD_OPTIONS[accuracyThresholdIndex]
+        val meters = viewModel.accuracyThreshold.meters
+        return !isAccuracyThresholdActive || meters == null || location.accuracy <= meters
     }
 
     private val isAccuracyThresholdActive: Boolean
         get() {
-            val meters: Int =
-                ACCURACY_THRESHOLD_OPTIONS[accuracyThresholdIndex]
-            return viewModel.recordingMode == GeoPolyViewModel.RecordingMode.AUTOMATIC && meters > 0
+            return viewModel.inputActive.value &&
+                viewModel.recordingMode == RecordingMode.AUTOMATIC &&
+                viewModel.accuracyThreshold.meters != null
         }
 
     private fun removeLastPoint() {
@@ -490,7 +450,7 @@ class GeoPolyFragment @JvmOverloads constructor(
         binding.play.isVisible = !viewModel.inputActive.value
         binding.pause.isVisible = viewModel.inputActive.value
         binding.recordButton.isVisible =
-            viewModel.inputActive.value && viewModel.recordingMode == GeoPolyViewModel.RecordingMode.MANUAL
+            viewModel.inputActive.value && viewModel.recordingMode == RecordingMode.MANUAL
 
         // Enabled state
         binding.backspace.isEnabled = numPoints > 0
@@ -504,20 +464,20 @@ class GeoPolyFragment @JvmOverloads constructor(
 
         // GPS status
         val usingThreshold = this.isAccuracyThresholdActive
-        val seconds: Int = INTERVAL_OPTIONS[intervalIndex]
+        val seconds: Int = viewModel.interval.seconds
         val minutes = seconds / 60
-        val meters: Int = ACCURACY_THRESHOLD_OPTIONS[accuracyThresholdIndex]
+        val meters = viewModel.accuracyThreshold.meters
 
         binding.collectionStatus.text = if (!viewModel.inputActive.value) {
             getString(org.odk.collect.strings.R.string.collection_status_paused, numPoints)
         } else {
-            if (viewModel.recordingMode == GeoPolyViewModel.RecordingMode.PLACEMENT) {
+            if (viewModel.recordingMode == RecordingMode.PLACEMENT) {
                 getString(
                     org.odk.collect.strings.R.string.collection_status_placement,
                     numPoints
                 )
             } else {
-                if (viewModel.recordingMode == GeoPolyViewModel.RecordingMode.MANUAL) {
+                if (viewModel.recordingMode == RecordingMode.MANUAL) {
                     getString(
                         org.odk.collect.strings.R.string.collection_status_manual,
                         numPoints
@@ -589,16 +549,5 @@ class GeoPolyFragment @JvmOverloads constructor(
         const val REQUEST_GEOPOLY: String = "geopoly"
         const val RESULT_GEOPOLY: String = "geopoly"
         const val RESULT_GEOPOLY_CHANGE: String = "geopoly_change"
-        const val INTERVAL_INDEX_KEY: String = "interval_index"
-        const val ACCURACY_THRESHOLD_INDEX_KEY: String = "accuracy_threshold_index"
-        val INTERVAL_OPTIONS = intArrayOf(
-            1, 5, 10, 20, 30, 60, 300, 600, 1200, 1800
-        )
-        const val DEFAULT_INTERVAL_INDEX = 3 // default is 20 seconds
-
-        private val ACCURACY_THRESHOLD_OPTIONS = intArrayOf(
-            0, 3, 5, 10, 15, 20
-        )
-        private const val DEFAULT_ACCURACY_THRESHOLD_INDEX = 3 // default is 10 meters
     }
 }

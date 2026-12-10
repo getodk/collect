@@ -10,6 +10,7 @@ import org.mockito.Mockito.mock
 import org.odk.collect.androidshared.ui.DisplayString
 import org.odk.collect.androidtest.MainDispatcherRule
 import org.odk.collect.geo.support.FakeLocationTracker
+import org.odk.collect.shared.settings.InMemSettings
 import org.odk.collect.testshared.getOrAwaitValue
 
 class GeoPolyViewModelTest {
@@ -28,6 +29,7 @@ class GeoPolyViewModelTest {
             false,
             FakeLocationTracker(),
             mock(),
+            InMemSettings(),
             invalidMessage
         )
 
@@ -48,6 +50,7 @@ class GeoPolyViewModelTest {
             false,
             FakeLocationTracker(),
             mock(),
+            InMemSettings(),
             invalidMessage
         )
 
@@ -65,6 +68,7 @@ class GeoPolyViewModelTest {
             false,
             locationTracker,
             mock(),
+            InMemSettings(),
             MutableLiveData(null)
         )
 
@@ -72,5 +76,57 @@ class GeoPolyViewModelTest {
 
         viewModel.onCleared()
         assertThat(locationTracker.isStarted, equalTo(false))
+    }
+
+    @Test
+    fun `#recordingMode is PLACEMENT when nothing is saved`() {
+        val viewModel = createViewModel(InMemSettings())
+        assertThat(viewModel.recordingMode, equalTo(RecordingMode.PLACEMENT))
+    }
+
+    @Test
+    fun `#setRecordingMode saves recording mode`() {
+        val metaSettings = InMemSettings()
+        val viewModel = createViewModel(metaSettings)
+
+        viewModel.setRecordingMode(RecordingMode.MANUAL)
+        assertThat(createViewModel(metaSettings).recordingMode, equalTo(RecordingMode.MANUAL))
+    }
+
+    @Test
+    fun `#interval and #accuracyThreshold are defaults when nothing is saved`() {
+        val viewModel = createViewModel(InMemSettings())
+
+        assertThat(viewModel.interval, equalTo(Interval.TWENTY_SECONDS))
+        assertThat(viewModel.accuracyThreshold, equalTo(AccuracyThreshold.TEN_METERS))
+    }
+
+    @Test
+    fun `#setInterval saves interval`() {
+        val metaSettings = InMemSettings()
+        val viewModel = createViewModel(metaSettings)
+
+        viewModel.setInterval(Interval.ONE_MINUTE)
+        assertThat(createViewModel(metaSettings).interval, equalTo(Interval.ONE_MINUTE))
+    }
+
+    @Test
+    fun `#setAccuracyThreshold saves accuracy threshold`() {
+        val metaSettings = InMemSettings()
+        val viewModel = createViewModel(metaSettings)
+
+        viewModel.setAccuracyThreshold(AccuracyThreshold.FIFTEEN_METERS)
+        assertThat(createViewModel(metaSettings).accuracyThreshold, equalTo(AccuracyThreshold.FIFTEEN_METERS))
+    }
+
+    private fun createViewModel(metaSettings: InMemSettings): GeoPolyViewModel {
+        return GeoPolyViewModel(
+            emptyList(),
+            false,
+            FakeLocationTracker(),
+            mock(),
+            metaSettings,
+            MutableLiveData(null)
+        )
     }
 }

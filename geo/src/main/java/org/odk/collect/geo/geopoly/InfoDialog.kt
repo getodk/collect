@@ -57,12 +57,12 @@ object InfoDialog {
 
 @Composable
 fun InfoContent(
-    recordingMode: GeoPolyViewModel.RecordingMode,
+    recordingMode: RecordingMode,
     fromSnackbar: Boolean,
     onDone: () -> Unit
 ) {
     val items = when (recordingMode) {
-        GeoPolyViewModel.RecordingMode.PLACEMENT -> {
+        RecordingMode.PLACEMENT -> {
             if (fromSnackbar) {
                 listOf(
                     InfoDialog.InfoItem(Icons.Filled.TouchApp, stringResource(string.long_press_to_move_point_info_item)),
@@ -79,7 +79,7 @@ fun InfoContent(
                 )
             }
         }
-        GeoPolyViewModel.RecordingMode.MANUAL, GeoPolyViewModel.RecordingMode.AUTOMATIC -> {
+        RecordingMode.MANUAL, RecordingMode.AUTOMATIC -> {
             if (fromSnackbar) {
                 listOf(
                     InfoDialog.InfoItem(Icons.Filled.TouchApp, stringResource(string.long_press_to_move_point_info_item)),
