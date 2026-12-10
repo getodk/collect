@@ -81,12 +81,7 @@ class GeoPolyViewModelTest {
     @Test
     fun `#recordingMode is PLACEMENT when nothing is saved`() {
         val viewModel = createViewModel(InMemSettings())
-        assertThat(viewModel.recordingMode, equalTo(GeoPolyViewModel.RecordingMode.PLACEMENT))
-    }
-
-    @Test
-    fun `#recordingMode is PLACEMENT when the saved recording mode is unknown`() {
-        assertThat(GeoPolyViewModel.RecordingMode.fromString("UNKNOWN"), equalTo(GeoPolyViewModel.RecordingMode.PLACEMENT))
+        assertThat(viewModel.recordingMode, equalTo(RecordingMode.PLACEMENT))
     }
 
     @Test
@@ -94,8 +89,8 @@ class GeoPolyViewModelTest {
         val metaSettings = InMemSettings()
         val viewModel = createViewModel(metaSettings)
 
-        viewModel.setRecordingMode(GeoPolyViewModel.RecordingMode.MANUAL)
-        assertThat(createViewModel(metaSettings).recordingMode, equalTo(GeoPolyViewModel.RecordingMode.MANUAL))
+        viewModel.setRecordingMode(RecordingMode.MANUAL)
+        assertThat(createViewModel(metaSettings).recordingMode, equalTo(RecordingMode.MANUAL))
     }
 
     @Test

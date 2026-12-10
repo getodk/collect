@@ -25,7 +25,7 @@ class InfoContentTest {
     @Test
     fun `shows dialog content from snackbar in PLACEMENT mode`() {
         composeTestRule.setContent {
-            InfoContent(GeoPolyViewModel.RecordingMode.PLACEMENT, fromSnackbar = true) {}
+            InfoContent(RecordingMode.PLACEMENT, fromSnackbar = true) {}
         }
 
         assertInfo(
@@ -41,7 +41,7 @@ class InfoContentTest {
     @Test
     fun `shows dialog content from info button in PLACEMENT mode`() {
         composeTestRule.setContent {
-            InfoContent(GeoPolyViewModel.RecordingMode.PLACEMENT, fromSnackbar = false) {}
+            InfoContent(RecordingMode.PLACEMENT, fromSnackbar = false) {}
         }
 
         assertInfo(
@@ -57,7 +57,7 @@ class InfoContentTest {
     @Test
     fun `shows dialog content from snackbar in MANUAL mode`() {
         composeTestRule.setContent {
-            InfoContent(GeoPolyViewModel.RecordingMode.MANUAL, fromSnackbar = true) {}
+            InfoContent(RecordingMode.MANUAL, fromSnackbar = true) {}
         }
 
         assertInfo(
@@ -72,7 +72,7 @@ class InfoContentTest {
     @Test
     fun `shows dialog content from info button in MANUAL mode`() {
         composeTestRule.setContent {
-            InfoContent(GeoPolyViewModel.RecordingMode.MANUAL, fromSnackbar = false) {}
+            InfoContent(RecordingMode.MANUAL, fromSnackbar = false) {}
         }
 
         assertInfo(
@@ -87,7 +87,7 @@ class InfoContentTest {
     @Test
     fun `shows dialog content from snackbar in AUTOMATIC mode`() {
         composeTestRule.setContent {
-            InfoContent(GeoPolyViewModel.RecordingMode.AUTOMATIC, fromSnackbar = true) {}
+            InfoContent(RecordingMode.AUTOMATIC, fromSnackbar = true) {}
         }
 
         assertInfo(
@@ -102,7 +102,7 @@ class InfoContentTest {
     @Test
     fun `shows dialog content from info button in AUTOMATIC mode`() {
         composeTestRule.setContent {
-            InfoContent(GeoPolyViewModel.RecordingMode.AUTOMATIC, fromSnackbar = false) {}
+            InfoContent(RecordingMode.AUTOMATIC, fromSnackbar = false) {}
         }
 
         assertInfo(
@@ -119,7 +119,7 @@ class InfoContentTest {
         var onDoneCalled = false
 
         composeTestRule.setContent {
-            InfoContent(GeoPolyViewModel.RecordingMode.PLACEMENT, false) { onDoneCalled = true }
+            InfoContent(RecordingMode.PLACEMENT, false) { onDoneCalled = true }
         }
 
         composeTestRule

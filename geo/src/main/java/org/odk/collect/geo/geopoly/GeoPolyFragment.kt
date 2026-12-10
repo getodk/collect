@@ -236,7 +236,7 @@ class GeoPolyFragment @JvmOverloads constructor(
 
                 if (location != null) {
                     val shouldFollowLocation =
-                        (inputActive ?: false) && viewModel.recordingMode != GeoPolyViewModel.RecordingMode.PLACEMENT
+                        (inputActive ?: false) && viewModel.recordingMode != RecordingMode.PLACEMENT
                     currentLocationDelegate.update(map, location.toMapPoint(), shouldFollowLocation)
 
                     binding.locationStatus.accuracy = if (isLocationAcceptable(location)) {
@@ -359,7 +359,7 @@ class GeoPolyFragment @JvmOverloads constructor(
 
     override fun startInput() {
         viewModel.enableInput()
-        if (viewModel.recordingMode == GeoPolyViewModel.RecordingMode.AUTOMATIC) {
+        if (viewModel.recordingMode == RecordingMode.AUTOMATIC) {
             viewModel.startRecording()
         }
         updateUi()
@@ -367,17 +367,17 @@ class GeoPolyFragment @JvmOverloads constructor(
 
     override fun updateRecordingMode(id: Int) {
         when (id) {
-            R.id.placement_mode -> viewModel.setRecordingMode(GeoPolyViewModel.RecordingMode.PLACEMENT)
-            R.id.manual_mode -> viewModel.setRecordingMode(GeoPolyViewModel.RecordingMode.MANUAL)
-            R.id.automatic_mode -> viewModel.setRecordingMode(GeoPolyViewModel.RecordingMode.AUTOMATIC)
+            R.id.placement_mode -> viewModel.setRecordingMode(RecordingMode.PLACEMENT)
+            R.id.manual_mode -> viewModel.setRecordingMode(RecordingMode.MANUAL)
+            R.id.automatic_mode -> viewModel.setRecordingMode(RecordingMode.AUTOMATIC)
         }
     }
 
     override fun getCheckedId(): Int {
         return when (viewModel.recordingMode) {
-            GeoPolyViewModel.RecordingMode.PLACEMENT -> R.id.placement_mode
-            GeoPolyViewModel.RecordingMode.MANUAL -> R.id.manual_mode
-            GeoPolyViewModel.RecordingMode.AUTOMATIC -> R.id.automatic_mode
+            RecordingMode.PLACEMENT -> R.id.placement_mode
+            RecordingMode.MANUAL -> R.id.manual_mode
+            RecordingMode.AUTOMATIC -> R.id.automatic_mode
         }
     }
 
@@ -413,7 +413,7 @@ class GeoPolyFragment @JvmOverloads constructor(
     }
 
     private fun onClick(point: MapPoint) {
-        if (viewModel.inputActive.value && viewModel.recordingMode == GeoPolyViewModel.RecordingMode.PLACEMENT) {
+        if (viewModel.inputActive.value && viewModel.recordingMode == RecordingMode.PLACEMENT) {
             viewModel.add(point)
         }
     }
@@ -430,7 +430,7 @@ class GeoPolyFragment @JvmOverloads constructor(
         get() {
             val meters: Int = viewModel.accuracyThreshold
             return viewModel.inputActive.value &&
-                viewModel.recordingMode == GeoPolyViewModel.RecordingMode.AUTOMATIC &&
+                viewModel.recordingMode == RecordingMode.AUTOMATIC &&
                 meters > 0
         }
 
@@ -454,7 +454,7 @@ class GeoPolyFragment @JvmOverloads constructor(
         binding.play.isVisible = !viewModel.inputActive.value
         binding.pause.isVisible = viewModel.inputActive.value
         binding.recordButton.isVisible =
-            viewModel.inputActive.value && viewModel.recordingMode == GeoPolyViewModel.RecordingMode.MANUAL
+            viewModel.inputActive.value && viewModel.recordingMode == RecordingMode.MANUAL
 
         // Enabled state
         binding.backspace.isEnabled = numPoints > 0
@@ -475,13 +475,13 @@ class GeoPolyFragment @JvmOverloads constructor(
         binding.collectionStatus.text = if (!viewModel.inputActive.value) {
             getString(org.odk.collect.strings.R.string.collection_status_paused, numPoints)
         } else {
-            if (viewModel.recordingMode == GeoPolyViewModel.RecordingMode.PLACEMENT) {
+            if (viewModel.recordingMode == RecordingMode.PLACEMENT) {
                 getString(
                     org.odk.collect.strings.R.string.collection_status_placement,
                     numPoints
                 )
             } else {
-                if (viewModel.recordingMode == GeoPolyViewModel.RecordingMode.MANUAL) {
+                if (viewModel.recordingMode == RecordingMode.MANUAL) {
                     getString(
                         org.odk.collect.strings.R.string.collection_status_manual,
                         numPoints
