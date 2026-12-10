@@ -26,7 +26,7 @@ object MappableItemsParser {
         return choices.mapIndexedNotNull { index, selectChoice ->
             val geometry = selectChoice.getChild(GEOMETRY)
 
-            if (geometry != null) {
+            if (geometry != null && !selectChoice.value.isNullOrEmpty()) {
                 val points = parseGeometry(geometry)
                 if (points.isNotEmpty()) {
                     val withinBounds = points.all {
