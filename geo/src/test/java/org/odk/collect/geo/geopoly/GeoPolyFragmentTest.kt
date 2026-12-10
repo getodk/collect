@@ -247,7 +247,7 @@ class GeoPolyFragmentTest {
     }
 
     @Test
-    fun beforeStartingInput_accuracyIsNotCheckedAgainstLastSavedThreshold() {
+    fun `accuracy is not checked against last saved threshold before input is started`() {
         val scenario = launcherRule.launchInContainer {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
@@ -1164,7 +1164,7 @@ class GeoPolyFragmentTest {
     }
 
     @Test
-    fun startingInput_savesSelectedInputMethod() {
+    fun `starting input saves selected input method`() {
         val scenario = launcherRule.launchInContainer {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
@@ -1182,7 +1182,7 @@ class GeoPolyFragmentTest {
     }
 
     @Test
-    fun cancellingInputMethodDialog_doesNotSaveInputMethod() {
+    fun `cancelling input method dialog does not save input method`() {
         val scenario = launcherRule.launchInContainer {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
