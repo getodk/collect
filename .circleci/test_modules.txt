@@ -30,3 +30,4 @@ maplibre
 db
 external-app
 forms
+google-maps
