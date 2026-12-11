@@ -137,16 +137,15 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         MapTouchLayout mapTouchLayout = view.findViewById(R.id.map_touch_layout);
         mapTouchLayout.setMarkerDragListener(new MapTouchLayout.MarkerDragListener() {
             @Override
-            public boolean onTouchDown(float x, float y) {
-                draggedMarker = findDraggableMarker(x, y);
+            public boolean onTouchDown(LatLng latLng) {
+                draggedMarker = findDraggableMarker(latLng);
                 return draggedMarker != null;
             }
 
             @Override
-            public void onDrag(float x, float y) {
+            public void onDrag(LatLng latLng) {
                 if (isDraggedMarkerOnMap()) {
-                    Point touchLocation = new Point(Math.round(x), Math.round(y));
-                    draggedMarker.setPosition(map.getProjection().fromScreenLocation(touchLocation));
+                    draggedMarker.setPosition(latLng);
                     onMarkerDrag(draggedMarker);
                 }
             }
@@ -176,6 +175,7 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
                 return;
             }
             this.map = googleMap;
+            mapTouchLayout.setScreenToMap(point -> googleMap.getProjection().fromScreenLocation(point));
             googleMap.setMapType(mapType);
             googleMap.setOnMapClickListener(this);
             googleMap.setOnMapLongClickListener(this);
@@ -461,12 +461,8 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
 
     private LatLng getTapLocation(Marker marker) {
         MapTouchLayout mapTouchLayout = requireView().findViewById(R.id.map_touch_layout);
-        Point tap = mapTouchLayout.consumeLastTap();
-        if (tap != null) {
-            return map.getProjection().fromScreenLocation(tap);
-        } else {
-            return marker.getPosition();
-        }
+        LatLng tap = mapTouchLayout.consumeLastTap();
+        return tap != null ? tap : marker.getPosition();
     }
 
     @Override
@@ -638,18 +634,15 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         return -1;  // not found
     }
 
-    private @Nullable Marker findDraggableMarker(float x, float y) {
-        if (map == null) {
-            return null;
-        }
-
+    private @Nullable Marker findDraggableMarker(LatLng latLng) {
         // The last match is drawn on top
         Marker draggableMarker = null;
         Projection projection = map.getProjection();
+        Point touch = projection.toScreenLocation(latLng);
         for (MapFeature feature : features.values()) {
             for (Marker marker : feature.getMarkers()) {
                 MarkerDescription markerDescription = (MarkerDescription) marker.getTag();
-                if (markerDescription.isDraggable() && isOnIcon(projection, marker, markerDescription, x, y)) {
+                if (markerDescription.isDraggable() && isOnIcon(projection, marker, markerDescription, touch)) {
                     draggableMarker = marker;
                 }
             }
@@ -658,12 +651,12 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         return draggableMarker;
     }
 
-    private boolean isOnIcon(Projection projection, Marker marker, MarkerDescription markerDescription, float x, float y) {
+    private boolean isOnIcon(Projection projection, Marker marker, MarkerDescription markerDescription, Point touch) {
         Bitmap icon = MarkerIconCreator.getMarkerIcon(requireContext(), markerDescription.getIconDescription());
         Point location = projection.toScreenLocation(marker.getPosition());
         float left = location.x - icon.getWidth() * getIconAnchorValueX(markerDescription.getIconAnchor());
         float top = location.y - icon.getHeight() * getIconAnchorValueY(markerDescription.getIconAnchor());
-        return new RectF(left, top, left + icon.getWidth(), top + icon.getHeight()).contains(x, y);
+        return new RectF(left, top, left + icon.getWidth(), top + icon.getHeight()).contains(touch.x, touch.y);
     }
 
     private void updateFeature(int featureId) {

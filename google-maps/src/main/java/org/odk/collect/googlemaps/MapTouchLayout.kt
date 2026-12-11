@@ -7,7 +7,9 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.widget.FrameLayout
+import com.google.android.gms.maps.model.LatLng
 import kotlin.math.hypot
+import kotlin.math.roundToInt
 
 /**
  * Handles touches before Google Maps sees them, for two reasons:
@@ -26,6 +28,8 @@ internal class MapTouchLayout @JvmOverloads constructor(
 
     var markerDragListener: MarkerDragListener? = null
 
+    var screenToMap: ((Point) -> LatLng)? = null
+
     private var lastTap: Point? = null
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private var downX = 0f
@@ -40,8 +44,11 @@ internal class MapTouchLayout @JvmOverloads constructor(
         return super.dispatchTouchEvent(ev)
     }
 
-    fun consumeLastTap(): Point? {
-        return lastTap.also { lastTap = null }
+    fun consumeLastTap(): LatLng? {
+        return lastTap?.let {
+            lastTap = null
+            screenToMap?.invoke(it)
+        }
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
@@ -49,7 +56,7 @@ internal class MapTouchLayout @JvmOverloads constructor(
             MotionEvent.ACTION_DOWN -> {
                 downX = ev.x
                 downY = ev.y
-                touchStartedOnMarker = markerDragListener?.onTouchDown(ev.x, ev.y) ?: false
+                touchStartedOnMarker = toLatLng(ev)?.let { markerDragListener?.onTouchDown(it) } ?: false
             }
 
             MotionEvent.ACTION_POINTER_DOWN -> touchStartedOnMarker = false
@@ -72,7 +79,7 @@ internal class MapTouchLayout @JvmOverloads constructor(
         }
 
         when (ev.actionMasked) {
-            MotionEvent.ACTION_MOVE -> markerDragListener?.onDrag(ev.x, ev.y)
+            MotionEvent.ACTION_MOVE -> toLatLng(ev)?.let { markerDragListener?.onDrag(it) }
 
             MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 dragging = false
@@ -83,10 +90,14 @@ internal class MapTouchLayout @JvmOverloads constructor(
         return true
     }
 
+    private fun toLatLng(ev: MotionEvent): LatLng? {
+        return screenToMap?.invoke(Point(ev.x.roundToInt(), ev.y.roundToInt()))
+    }
+
     interface MarkerDragListener {
         /** Returns whether the touch started on a draggable marker. */
-        fun onTouchDown(x: Float, y: Float): Boolean
-        fun onDrag(x: Float, y: Float)
+        fun onTouchDown(latLng: LatLng): Boolean
+        fun onDrag(latLng: LatLng)
         fun onDragEnd()
     }
 }
