@@ -508,7 +508,7 @@ class GeoPolyFragmentTest {
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPolyFragment.REQUEST_GEOPOLY, resultListener)
 
-        startInput()
+        startInput(R.id.placement_mode)
         map.click(MapPoint(2.0, 2.0))
         resultListener.clear()
 
@@ -536,7 +536,7 @@ class GeoPolyFragmentTest {
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPolyFragment.REQUEST_GEOPOLY, resultListener)
 
-        startInput()
+        startInput(R.id.placement_mode)
         map.click(MapPoint(2.0, 2.0))
         resultListener.clear()
 
@@ -563,7 +563,7 @@ class GeoPolyFragmentTest {
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPolyFragment.REQUEST_GEOPOLY, resultListener)
 
-        startInput()
+        startInput(R.id.placement_mode)
         map.click(MapPoint(2.0, 2.0))
         resultListener.clear()
 
@@ -1300,13 +1300,10 @@ class GeoPolyFragmentTest {
         }
     }
 
-    private fun startInput(mode: Int? = null) {
+    private fun startInput(mode: Int) {
         onView(withId(R.id.play)).perform(click())
-
-        if (mode != null) {
-            onView(withId(mode)).inRoot(isDialog()).perform(click())
-            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
-        }
+        onView(withId(mode)).inRoot(isDialog()).perform(click())
+        onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
     }
 }
 

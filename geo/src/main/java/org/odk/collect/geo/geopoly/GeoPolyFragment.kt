@@ -181,14 +181,7 @@ class GeoPolyFragment @JvmOverloads constructor(
         }
 
         binding.play.setOnClickListener {
-            if (viewModel.points.value.isEmpty()) {
-                showIfNotShowing<GeoPolySettingsDialogFragment>(
-                    GeoPolySettingsDialogFragment::class.java,
-                    getChildFragmentManager()
-                )
-            } else {
-                startInput()
-            }
+            showIfNotShowing(GeoPolySettingsDialogFragment::class.java, getChildFragmentManager())
         }
 
         binding.recordButton.setOnClickListener {
