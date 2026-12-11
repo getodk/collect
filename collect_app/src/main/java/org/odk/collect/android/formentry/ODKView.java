@@ -683,20 +683,6 @@ public class ODKView extends SwipeHandler.View implements OnLongClickListener, W
         return findViewById(R.id.odk_view_container);
     }
 
-    /**
-     * @return true if the answer was cleared, false otherwise.
-     */
-    public boolean clearAnswer() {
-        // If there's only one widget, clear the answer.
-        // If there are more, then force a long-press to clear the answer.
-        if (widgets.size() == 1 && !widgets.get(0).getFormEntryPrompt().isReadOnly()) {
-            widgets.get(0).clearAnswer();
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     public ArrayList<QuestionWidget> getWidgets() {
         return widgets;
     }

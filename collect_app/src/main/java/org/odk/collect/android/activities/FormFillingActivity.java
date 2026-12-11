@@ -169,6 +169,7 @@ import org.odk.collect.android.widgets.datetime.DateTimeWidget;
 import org.odk.collect.android.widgets.datetime.pickers.CustomDatePickerDialog;
 import org.odk.collect.android.widgets.datetime.pickers.CustomTimePickerDialog;
 import org.odk.collect.android.widgets.geo.GeoPointMapDialogFragment;
+import org.odk.collect.android.widgets.geo.GeoPointWidget;
 import org.odk.collect.android.widgets.geo.GeoPolyDialogFragment;
 import org.odk.collect.android.widgets.interfaces.WidgetDataReceiver;
 import org.odk.collect.android.widgets.items.SelectOneFromMapDialogFragment;
@@ -975,10 +976,10 @@ public class FormFillingActivity extends LocalizedActivity implements CollectCom
     }
 
     /**
-     * Clears the answer on the screen.
+     * Clears the answer. Geo answers are saved immediately as their map dialogs read from the form.
      */
     private void clearAnswer(QuestionWidget qw) {
-        if (qw instanceof GeoPolyWidget) {
+        if (qw instanceof GeoPolyWidget || qw instanceof GeoPointWidget) {
             formEntryViewModel.answerQuestion(qw.getFormEntryPrompt().getIndex(), null);
         } else if (qw.getAnswer() != null || qw instanceof DateTimeWidget) {
             qw.clearAnswer();
