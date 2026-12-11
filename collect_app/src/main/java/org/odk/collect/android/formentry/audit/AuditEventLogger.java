@@ -85,9 +85,10 @@ public class AuditEventLogger {
         }
 
         /*
-         * Close any existing interval events if the view is being exited
+         * Close any existing interval events if the view is being exited or its repeat is about to be
+         * deleted.
          */
-        if (eventType == AuditEvent.AuditEventType.FORM_EXIT) {
+        if (eventType == AuditEvent.AuditEventType.FORM_EXIT || eventType == AuditEvent.AuditEventType.DELETE_REPEAT) {
             finalizeEvents();
         }
 
