@@ -8,12 +8,10 @@ import androidx.fragment.app.testing.FragmentScenario
 import androidx.lifecycle.MutableLiveData
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isChecked
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -146,7 +144,7 @@ class GeoPolyFragmentTest {
         }
 
         startInput(string.automatic_mode)
-        onView(withId(R.id.record_button)).check(matches(not(isDisplayed())))
+        assertNotVisible(withId(R.id.record_button))
     }
 
     @Test
@@ -156,7 +154,7 @@ class GeoPolyFragmentTest {
         }
 
         startInput(string.manual_mode)
-        onView(withId(R.id.record_button)).check(matches(isDisplayed()))
+        assertVisible(withId(R.id.record_button))
     }
 
     @Test
@@ -621,8 +619,8 @@ class GeoPolyFragmentTest {
 
         startInput(string.manual_mode)
         locationTracker.currentLocation = Location(1.0, 1.0)
-        onView(withId(R.id.record_button)).perform(click())
-        onView(withId(R.id.record_button)).perform(click())
+        EspressoInteractions.clickOn(withId(R.id.record_button))
+        EspressoInteractions.clickOn(withId(R.id.record_button))
         assertThat(map.getPolyLines()[0].points.size, equalTo(1))
     }
 
@@ -715,7 +713,7 @@ class GeoPolyFragmentTest {
         val scenario =
             launcherRule.launchInContainer { GeoPolyFragment({ OnBackPressedDispatcher() }) }
 
-        onView(withId(R.id.layers)).perform(click())
+        EspressoInteractions.clickOn(withId(R.id.layers))
 
         scenario.recreate()
     }
