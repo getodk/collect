@@ -17,6 +17,7 @@ QUERY_TEMPLATE = """
          UNNEST(exceptions) AS e
     WHERE is_fatal = true
       AND t.issue_title != "java.lang.OutOfMemoryError"
+      AND t.issue_title != "jdk.internal.ref.CleanerImpl$PhantomCleanableRef.performCleanup"
       AND t.issue_subtitle != "java.lang.OutOfMemoryError"
       AND t.issue_subtitle != "com.android.internal.os.BinderInternal$GcWatcher.finalize"
       AND t.issue_subtitle !=
