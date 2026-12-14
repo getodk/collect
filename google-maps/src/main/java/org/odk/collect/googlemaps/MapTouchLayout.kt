@@ -37,13 +37,6 @@ internal class MapTouchLayout @JvmOverloads constructor(
     private var touchStartedOnMarker = false
     private var dragging = false
 
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (ev.actionMasked == MotionEvent.ACTION_UP) {
-            lastTap = Point(ev.x.toInt(), ev.y.toInt())
-        }
-        return super.dispatchTouchEvent(ev)
-    }
-
     fun consumeLastTap(): LatLng? {
         return lastTap?.let {
             lastTap = null
@@ -67,6 +60,8 @@ internal class MapTouchLayout @JvmOverloads constructor(
                     return true
                 }
             }
+
+            MotionEvent.ACTION_UP -> lastTap = Point(ev.x.toInt(), ev.y.toInt())
         }
 
         return false
