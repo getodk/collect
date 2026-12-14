@@ -30,7 +30,7 @@ internal class MapTouchLayout @JvmOverloads constructor(
 
     var screenToMap: ((Point) -> LatLng)? = null
 
-    private var lastTap: Point? = null
+    private var lastTap: LatLng? = null
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private var downX = 0f
     private var downY = 0f
@@ -38,10 +38,7 @@ internal class MapTouchLayout @JvmOverloads constructor(
     private var dragging = false
 
     fun consumeLastTap(): LatLng? {
-        return lastTap?.let {
-            lastTap = null
-            screenToMap?.invoke(it)
-        }
+        return lastTap.also { lastTap = null }
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
@@ -61,7 +58,7 @@ internal class MapTouchLayout @JvmOverloads constructor(
                 }
             }
 
-            MotionEvent.ACTION_UP -> lastTap = Point(ev.x.toInt(), ev.y.toInt())
+            MotionEvent.ACTION_UP -> lastTap = toLatLng(ev)
         }
 
         return false
