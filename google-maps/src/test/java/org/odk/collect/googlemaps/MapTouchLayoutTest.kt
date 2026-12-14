@@ -108,8 +108,10 @@ class MapTouchLayoutTest {
         touch(MotionEvent.ACTION_MOVE, Finger(300f, 300f))
         touch(MotionEvent.ACTION_POINTER_DOWN, Finger(300f, 300f), Finger(800f, 800f, id = 1))
         touch(MotionEvent.ACTION_MOVE, Finger(400f, 400f), Finger(800f, 800f, id = 1))
+        touch(MotionEvent.ACTION_UP, Finger(400f, 400f))
 
         assertThat(markerDragListener.calls, contains("drag(30.0, 30.0)", "dragEnd"))
+        assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL))
     }
 
     @Test

@@ -1,6 +1,5 @@
 package org.odk.collect.googlemaps
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Point
 import android.util.AttributeSet
@@ -41,45 +40,53 @@ internal class MapTouchLayout @JvmOverloads constructor(
         return lastTap.also { lastTap = null }
     }
 
-    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                dragging = false
                 downX = ev.x
                 downY = ev.y
                 touchStartedOnMarker = toLatLng(ev)?.let { markerDragListener?.onTouchDown(it) } ?: false
             }
 
-            MotionEvent.ACTION_POINTER_DOWN -> touchStartedOnMarker = false
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                touchStartedOnMarker = false
+                if (dragging) return endDrag()
+            }
 
             MotionEvent.ACTION_MOVE -> {
+                if (dragging) {
+                    toLatLng(ev)?.let { markerDragListener?.onDrag(it) }
+                    return true
+                }
                 if (touchStartedOnMarker && hypot(ev.x - downX, ev.y - downY) > touchSlop) {
                     dragging = true
+                    cancelMapGesture(ev)
                     return true
                 }
             }
 
-            MotionEvent.ACTION_UP -> lastTap = toLatLng(ev)
+            MotionEvent.ACTION_UP -> {
+                if (dragging) return endDrag()
+                lastTap = toLatLng(ev)
+            }
+
+            MotionEvent.ACTION_CANCEL -> if (dragging) return endDrag()
         }
 
-        return false
+        return super.dispatchTouchEvent(ev)
     }
 
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onTouchEvent(ev: MotionEvent): Boolean {
-        if (!dragging) {
-            return false
-        }
-
-        when (ev.actionMasked) {
-            MotionEvent.ACTION_MOVE -> toLatLng(ev)?.let { markerDragListener?.onDrag(it) }
-
-            MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                dragging = false
-                markerDragListener?.onDragEnd()
-            }
-        }
-
+    private fun endDrag(): Boolean {
+        dragging = false
+        markerDragListener?.onDragEnd()
         return true
+    }
+
+    private fun cancelMapGesture(ev: MotionEvent) {
+        val cancel = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
+        super.dispatchTouchEvent(cancel)
+        cancel.recycle()
     }
 
     private fun toLatLng(ev: MotionEvent): LatLng? {
