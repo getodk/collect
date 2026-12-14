@@ -1,6 +1,7 @@
 package org.odk.collect.googlemaps
 
 import android.content.Context
+import android.graphics.Point
 import android.view.MotionEvent
 import android.view.MotionEvent.PointerCoords
 import android.view.MotionEvent.PointerProperties
@@ -162,7 +163,7 @@ class MapTouchLayoutTest {
         var isOnMarker = false
         val calls = mutableListOf<String>()
 
-        override fun onTouchDown(latLng: LatLng) = isOnMarker
+        override fun onTouchDown(point: Point) = isOnMarker
 
         override fun onDrag(latLng: LatLng) {
             calls.add("drag(${latLng.latitude}, ${latLng.longitude})")

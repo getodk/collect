@@ -137,8 +137,8 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         MapTouchLayout mapTouchLayout = view.findViewById(R.id.map_touch_layout);
         mapTouchLayout.setMarkerDragListener(new MapTouchLayout.MarkerDragListener() {
             @Override
-            public boolean onTouchDown(LatLng latLng) {
-                draggedMarker = findDraggableMarker(latLng);
+            public boolean onTouchDown(Point point) {
+                draggedMarker = findDraggableMarker(point);
                 return draggedMarker != null;
             }
 
@@ -634,11 +634,10 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         return -1;  // not found
     }
 
-    private @Nullable Marker findDraggableMarker(LatLng latLng) {
+    private @Nullable Marker findDraggableMarker(Point touch) {
         // When markers overlap, the last match wins
         Marker draggableMarker = null;
         Projection projection = map.getProjection();
-        Point touch = projection.toScreenLocation(latLng);
         for (MapFeature feature : features.values()) {
             for (Marker marker : feature.getMarkers()) {
                 MarkerDescription markerDescription = (MarkerDescription) marker.getTag();

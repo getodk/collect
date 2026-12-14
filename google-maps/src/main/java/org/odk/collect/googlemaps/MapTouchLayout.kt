@@ -46,7 +46,7 @@ internal class MapTouchLayout @JvmOverloads constructor(
                 dragging = false
                 downX = ev.x
                 downY = ev.y
-                touchStartedOnMarker = toLatLng(ev)?.let { markerDragListener?.onTouchDown(it) } ?: false
+                touchStartedOnMarker = screenToMap != null && markerDragListener?.onTouchDown(toPoint(ev)) == true
             }
 
             MotionEvent.ACTION_POINTER_DOWN -> {
@@ -90,12 +90,16 @@ internal class MapTouchLayout @JvmOverloads constructor(
     }
 
     private fun toLatLng(ev: MotionEvent): LatLng? {
-        return screenToMap?.invoke(Point(ev.x.roundToInt(), ev.y.roundToInt()))
+        return screenToMap?.invoke(toPoint(ev))
+    }
+
+    private fun toPoint(ev: MotionEvent): Point {
+        return Point(ev.x.roundToInt(), ev.y.roundToInt())
     }
 
     interface MarkerDragListener {
         /** Returns whether the touch started on a draggable marker. */
-        fun onTouchDown(latLng: LatLng): Boolean
+        fun onTouchDown(point: Point): Boolean
         fun onDrag(latLng: LatLng)
         fun onDragEnd()
     }
