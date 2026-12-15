@@ -1,7 +1,9 @@
 package org.odk.collect.android.widgets
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
+import android.view.ViewGroup
 import org.javarosa.core.model.FormIndex
 import org.javarosa.core.model.IFormElement
 import org.javarosa.core.model.SelectChoice
@@ -75,6 +77,8 @@ class TimedGridWidget(
     override fun onCreateWidgetView(context: Context, prompt: FormEntryPrompt, answerFontSize: Int) = widgetDelegate.onCreateWidgetView(this)
 
     override fun getAnswer() = widgetDelegate.getAnswer()
+
+    override fun registerToClearAnswerOnLongPress(activity: Activity?, viewGroup: ViewGroup?) = Unit
 
     override fun setOnLongClickListener(l: OnLongClickListener?) {}
 
