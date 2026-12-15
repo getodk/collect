@@ -57,11 +57,11 @@ internal class MapTouchLayout @JvmOverloads constructor(
                     return true
                 }
                 // Fingers move slightly even during a tap, so only start dragging once the touch has
-                // moved further than that. The map has seen the start of the touch but won't see the
-                // rest of it, so tell it that the touch was cancelled.
+                // moved further than that. The children have seen the start of the touch but won't
+                // see the rest of it, so tell them that the touch was cancelled.
                 if (touchStartedOnMarker && hypot(ev.x - downX, ev.y - downY) > touchSlop) {
                     dragging = true
-                    cancelMapGesture(ev)
+                    cancelChildrenTouch(ev)
                     return true
                 }
             }
@@ -83,7 +83,7 @@ internal class MapTouchLayout @JvmOverloads constructor(
         return true
     }
 
-    private fun cancelMapGesture(ev: MotionEvent) {
+    private fun cancelChildrenTouch(ev: MotionEvent) {
         val cancel = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
         super.dispatchTouchEvent(cancel)
         cancel.recycle()
