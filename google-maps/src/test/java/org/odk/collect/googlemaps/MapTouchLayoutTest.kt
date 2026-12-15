@@ -30,8 +30,8 @@ class MapTouchLayoutTest {
 
     @Test
     fun `a tap is passed to the map and recorded`() {
-        touch(MotionEvent.ACTION_DOWN, Finger(100f, 100f))
-        touch(MotionEvent.ACTION_UP, Finger(100f, 100f))
+        touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
+        touch(MotionEvent.ACTION_UP, Position(100f, 100f))
 
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP))
         assertThat(mapTouchLayout.consumeLastTap(), equalTo(Point(100, 100)))
@@ -42,9 +42,9 @@ class MapTouchLayoutTest {
     fun `a touch on a marker that moves within the touch slop is passed to the map`() {
         markerDragListener.isOnMarker = true
 
-        touch(MotionEvent.ACTION_DOWN, Finger(100f, 100f))
-        touch(MotionEvent.ACTION_MOVE, Finger(100f + touchSlop, 100f))
-        touch(MotionEvent.ACTION_UP, Finger(100f + touchSlop, 100f))
+        touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
+        touch(MotionEvent.ACTION_MOVE, Position(100f + touchSlop, 100f))
+        touch(MotionEvent.ACTION_UP, Position(100f + touchSlop, 100f))
 
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP))
     }
@@ -53,10 +53,10 @@ class MapTouchLayoutTest {
     fun `a touch on a marker that moves beyond the touch slop drags the marker instead of moving the map`() {
         markerDragListener.isOnMarker = true
 
-        touch(MotionEvent.ACTION_DOWN, Finger(100f, 100f))
-        touch(MotionEvent.ACTION_MOVE, Finger(100f + touchSlop + 1, 100f))
-        touch(MotionEvent.ACTION_MOVE, Finger(300f, 300f))
-        touch(MotionEvent.ACTION_UP, Finger(300f, 300f))
+        touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
+        touch(MotionEvent.ACTION_MOVE, Position(100f + touchSlop + 1, 100f))
+        touch(MotionEvent.ACTION_MOVE, Position(300f, 300f))
+        touch(MotionEvent.ACTION_UP, Position(300f, 300f))
 
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL))
         assertThat(markerDragListener.calls, contains("drag(300, 300)", "dragEnd"))
@@ -64,9 +64,9 @@ class MapTouchLayoutTest {
 
     @Test
     fun `a touch that does not start on a marker is passed to the map`() {
-        touch(MotionEvent.ACTION_DOWN, Finger(100f, 100f))
-        touch(MotionEvent.ACTION_MOVE, Finger(300f, 300f))
-        touch(MotionEvent.ACTION_UP, Finger(300f, 300f))
+        touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
+        touch(MotionEvent.ACTION_MOVE, Position(300f, 300f))
+        touch(MotionEvent.ACTION_UP, Position(300f, 300f))
 
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP))
     }
@@ -75,9 +75,9 @@ class MapTouchLayoutTest {
     fun `a touch without a drag listener is passed to the map`() {
         mapTouchLayout.markerDragListener = null
 
-        touch(MotionEvent.ACTION_DOWN, Finger(100f, 100f))
-        touch(MotionEvent.ACTION_MOVE, Finger(300f, 300f))
-        touch(MotionEvent.ACTION_UP, Finger(300f, 300f))
+        touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
+        touch(MotionEvent.ACTION_MOVE, Position(300f, 300f))
+        touch(MotionEvent.ACTION_UP, Position(300f, 300f))
 
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP))
     }
@@ -86,9 +86,9 @@ class MapTouchLayoutTest {
     fun `a two finger gesture that starts on a marker is passed to the map`() {
         markerDragListener.isOnMarker = true
 
-        touch(MotionEvent.ACTION_DOWN, Finger(100f, 100f))
-        touch(MotionEvent.ACTION_POINTER_DOWN, Finger(100f, 100f), Finger(500f, 500f, id = 1))
-        touch(MotionEvent.ACTION_MOVE, Finger(50f, 50f), Finger(700f, 700f, id = 1))
+        touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
+        touch(MotionEvent.ACTION_POINTER_DOWN, Position(100f, 100f), Position(500f, 500f))
+        touch(MotionEvent.ACTION_MOVE, Position(50f, 50f), Position(700f, 700f))
 
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE))
     }
@@ -97,12 +97,12 @@ class MapTouchLayoutTest {
     fun `a second finger ends a drag`() {
         markerDragListener.isOnMarker = true
 
-        touch(MotionEvent.ACTION_DOWN, Finger(100f, 100f))
-        touch(MotionEvent.ACTION_MOVE, Finger(200f, 200f))
-        touch(MotionEvent.ACTION_MOVE, Finger(300f, 300f))
-        touch(MotionEvent.ACTION_POINTER_DOWN, Finger(300f, 300f), Finger(800f, 800f, id = 1))
-        touch(MotionEvent.ACTION_MOVE, Finger(400f, 400f), Finger(800f, 800f, id = 1))
-        touch(MotionEvent.ACTION_UP, Finger(400f, 400f))
+        touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
+        touch(MotionEvent.ACTION_MOVE, Position(200f, 200f))
+        touch(MotionEvent.ACTION_MOVE, Position(300f, 300f))
+        touch(MotionEvent.ACTION_POINTER_DOWN, Position(300f, 300f), Position(800f, 800f))
+        touch(MotionEvent.ACTION_MOVE, Position(400f, 400f), Position(800f, 800f))
+        touch(MotionEvent.ACTION_UP, Position(400f, 400f))
 
         assertThat(markerDragListener.calls, contains("drag(300, 300)", "dragEnd"))
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL))
@@ -112,36 +112,36 @@ class MapTouchLayoutTest {
     fun `a cancelled drag ends`() {
         markerDragListener.isOnMarker = true
 
-        touch(MotionEvent.ACTION_DOWN, Finger(100f, 100f))
-        touch(MotionEvent.ACTION_MOVE, Finger(200f, 200f))
-        touch(MotionEvent.ACTION_CANCEL, Finger(200f, 200f))
+        touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
+        touch(MotionEvent.ACTION_MOVE, Position(200f, 200f))
+        touch(MotionEvent.ACTION_CANCEL, Position(200f, 200f))
 
         assertThat(markerDragListener.calls, contains("dragEnd"))
     }
 
-    private fun touch(action: Int, vararg fingers: Finger) {
+    private fun touch(action: Int, vararg positions: Position) {
         // For POINTER_DOWN Android also stores which finger went down (the last one)
         val actionWithPointerIndex = if (action == MotionEvent.ACTION_POINTER_DOWN) {
-            action or (fingers.lastIndex shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
+            action or (positions.lastIndex shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
         } else {
             action
         }
 
-        val properties = fingers.map { PointerProperties().apply { id = it.id } }.toTypedArray()
+        val properties = positions.indices.map { PointerProperties().apply { id = it } }.toTypedArray()
 
-        val coords = fingers.map {
+        val coords = positions.map {
             PointerCoords().apply {
                 x = it.x
                 y = it.y
             }
         }.toTypedArray()
 
-        val event = MotionEvent.obtain(0, 0, actionWithPointerIndex, fingers.size, properties, coords, 0, 0, 1f, 1f, 0, 0, 0, 0)
+        val event = MotionEvent.obtain(0, 0, actionWithPointerIndex, positions.size, properties, coords, 0, 0, 1f, 1f, 0, 0, 0, 0)
         mapTouchLayout.dispatchTouchEvent(event)
         event.recycle()
     }
 
-    private data class Finger(val x: Float, val y: Float, val id: Int = 0)
+    private data class Position(val x: Float, val y: Float)
 
     private class FakeMap(context: Context) : View(context) {
         val actions = mutableListOf<Int>()
