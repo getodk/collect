@@ -977,7 +977,7 @@ public class FormFillingActivity extends LocalizedActivity implements CollectCom
      */
     private void clearAnswer(QuestionWidget qw) {
         if (qw.getAnswer() != null) {
-            qw.clearAnswer();
+            qw.cleanUpAnswer();
         }
         formEntryViewModel.answerQuestion(qw.getFormEntryPrompt().getIndex(), null);
     }

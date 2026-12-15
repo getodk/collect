@@ -69,7 +69,7 @@ class ImageWidget(
         return fileAnswerDelegate.getAnswer()
     }
 
-    override fun clearAnswer() {
+    override fun cleanUpAnswer() {
         fileAnswerDelegate.deleteFile()
     }
 

@@ -147,33 +147,33 @@ public class AudioWidgetTest {
     }
 
     @Test
-    public void clearAnswer_removesAnswerAndHidesPlayer() throws Exception {
+    public void cleanUpAnswer_removesAnswerAndHidesPlayer() throws Exception {
         File answerFile = questionMediaManager.addAnswerFile(File.createTempFile("blah", ".mp3"));
         AudioWidget widget = createWidget(promptWithAnswer(new StringData(answerFile.getName())));
-        widget.clearAnswer();
+        widget.cleanUpAnswer();
 
         assertThat(widget.getAnswer(), nullValue());
         assertThat(widget.binding.audioPlayer.audioController.getVisibility(), is(GONE));
     }
 
     @Test
-    public void clearAnswer_setsFileAsideForDeleting() throws Exception {
+    public void cleanUpAnswer_setsFileAsideForDeleting() throws Exception {
         File answerFile = questionMediaManager.addAnswerFile(File.createTempFile("blah", ".mp3"));
         FormEntryPrompt prompt = promptWithAnswer(new StringData(answerFile.getName()));
         when(prompt.getIndex()).thenReturn(formIndex);
 
         AudioWidget widget = createWidget(prompt);
-        widget.clearAnswer();
+        widget.cleanUpAnswer();
 
         assertThat(questionMediaManager.originalFiles.get("questionIndex"), equalTo(answerFile.getAbsolutePath()));
     }
 
     @Test
-    public void clearAnswer_callsValueChangeListeners() throws Exception {
+    public void cleanUpAnswer_callsValueChangeListeners() throws Exception {
         File answerFile = questionMediaManager.addAnswerFile(File.createTempFile("blah", ".mp3"));
         AudioWidget widget = createWidget(promptWithAnswer(new StringData(answerFile.getName())));
         WidgetValueChangedListener valueChangedListener = mockValueChangedListener(widget);
-        widget.clearAnswer();
+        widget.cleanUpAnswer();
 
         verify(valueChangedListener).widgetValueChanged(widget);
     }

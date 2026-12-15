@@ -116,7 +116,7 @@ public class ExAudioWidgetTest extends FileWidgetTest<ExAudioWidget> {
         when(formEntryPrompt.getAnswerText()).thenReturn(getInitialAnswer().getDisplayText());
 
         ExAudioWidget widget = getWidget();
-        widget.clearAnswer();
+        widget.cleanUpAnswer();
         assertThat(getWidget().binding.audioPlayer.audioController.getVisibility(), is(View.GONE));
     }
 

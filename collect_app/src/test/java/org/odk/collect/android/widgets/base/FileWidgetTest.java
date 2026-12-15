@@ -56,7 +56,7 @@ public abstract class FileWidgetTest<W extends FileWidget> extends BinaryWidgetT
         getAnswerShouldReturnExistingAnswerIfPromptHasExistingAnswer();
 
         W widget = getSpyWidget();
-        widget.clearAnswer();
+        widget.cleanUpAnswer();
 
         assertNull(widget.getAnswer());
         verify(widget).deleteFile();
@@ -68,7 +68,7 @@ public abstract class FileWidgetTest<W extends FileWidget> extends BinaryWidgetT
 
         QuestionWidget widget = (QuestionWidget) getWidget();
         WidgetValueChangedListener valueChangedListener = mockValueChangedListener(widget);
-        widget.clearAnswer();
+        widget.cleanUpAnswer();
         verify(valueChangedListener).widgetValueChanged(widget);
     }
 }

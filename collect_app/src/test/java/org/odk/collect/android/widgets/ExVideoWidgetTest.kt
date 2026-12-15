@@ -115,7 +115,7 @@ class ExVideoWidgetTest : FileWidgetTest<ExVideoWidget>() {
     fun whenClearAnswerCall_shouldVideoViewBeHidden() {
         whenever(formEntryPrompt.getAnswerText()).thenReturn(initialAnswer.displayText)
 
-        widget.clearAnswer()
+        widget.cleanUpAnswer()
         composeRule.onNodeWithClickLabel(activity.getString(string.launch_app)).assertIsDisplayed()
         composeRule.onNodeWithClickLabel(activity.getString(string.play_video)).assertDoesNotExist()
     }

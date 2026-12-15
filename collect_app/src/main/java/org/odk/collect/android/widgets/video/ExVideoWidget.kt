@@ -70,7 +70,7 @@ class ExVideoWidget(
         binaryName = null
     }
 
-    override fun clearAnswer() {
+    override fun cleanUpAnswer() {
         deleteFile()
         widgetValueChanged()
     }

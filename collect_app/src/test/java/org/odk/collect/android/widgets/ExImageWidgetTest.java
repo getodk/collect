@@ -103,7 +103,7 @@ public class ExImageWidgetTest extends FileWidgetTest<ExImageWidget> {
         when(formEntryPrompt.getAnswerText()).thenReturn(getInitialAnswer().getDisplayText());
 
         ExImageWidget widget = getWidget();
-        widget.clearAnswer();
+        widget.cleanUpAnswer();
         assertThat(getWidget().binding.imageView.getVisibility(), is(View.GONE));
     }
 
