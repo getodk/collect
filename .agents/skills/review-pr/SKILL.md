@@ -18,10 +18,8 @@ Flag issues that:
 6. Don't rely on unstated assumptions about the codebase or author's intent.
 7. Have provable impact on other parts of the code — it is not enough to speculate that a change may disrupt another part, you must identify the parts that are provably affected.
 8. Are clearly not intentional changes by the author.
-9. Be particularly careful with untrusted user input and follow the specific guidelines to review.
-10. Treat silent local error recovery (especially parsing/IO/network fallbacks) as high-signal review candidates unless there is explicit boundary-level justification.
-11. Violate the clean-code guidelines below.
-12. Introduce error handling that conflicts with the fail-fast guidelines below.
+9. Treat silent local error recovery (especially parsing/IO/network fallbacks) as high-signal review candidates unless there is explicit boundary-level justification.
+10. Violate the clean-code guidelines below.
 
 ## Clean-code guidelines
 
