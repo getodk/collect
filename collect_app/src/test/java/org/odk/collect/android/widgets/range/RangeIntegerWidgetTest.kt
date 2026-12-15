@@ -59,21 +59,6 @@ class RangeIntegerWidgetTest : QuestionWidgetTest<RangeIntegerWidget, IntegerDat
     override fun getNextAnswer() = IntegerData(5)
 
     @Test
-    fun clearAnswer_hidesCurrentValueLabelAndThumb() {
-        whenever(formEntryPrompt.answerValue).thenReturn(IntegerData(1))
-
-        widget.clearAnswer()
-
-        composeRule
-            .onNodeWithContentDescription(org.odk.collect.strings.R.string.current_slider_value)
-            .assertIsNotDisplayed()
-
-        composeRule
-            .onNodeWithContentDescription(org.odk.collect.strings.R.string.slider_thumb)
-            .assertIsNotDisplayed()
-    }
-
-    @Test
     fun changingSliderValue_showsCurrentValueLabelAndThumb() {
         createWidget()
 
@@ -89,14 +74,6 @@ class RangeIntegerWidgetTest : QuestionWidgetTest<RangeIntegerWidget, IntegerDat
         composeRule
             .onNodeWithContentDescription(org.odk.collect.strings.R.string.slider_thumb)
             .assertIsDisplayed()
-    }
-
-    @Test
-    fun clearAnswer_callsValueChangeListener() {
-        whenever(formEntryPrompt.answerValue).thenReturn(IntegerData(1))
-        val valueChangedListener = mockValueChangedListener(widget)
-        widget.clearAnswer()
-        verify(valueChangedListener).widgetValueChanged(widget)
     }
 
     @Test

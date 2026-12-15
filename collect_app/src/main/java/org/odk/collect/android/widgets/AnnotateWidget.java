@@ -109,13 +109,6 @@ public class AnnotateWidget extends BaseImageWidget {
     }
 
     @Override
-    public void clearAnswer() {
-        super.clearAnswer();
-        updateButtonStates();
-        binding.captureButton.setText(getContext().getString(org.odk.collect.strings.R.string.capture_image));
-    }
-
-    @Override
     public void setOnLongClickListener(OnLongClickListener l) {
         binding.captureButton.setOnLongClickListener(l);
         binding.chooseButton.setOnLongClickListener(l);

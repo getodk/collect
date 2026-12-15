@@ -64,11 +64,6 @@ class BarcodeWidget(
         }
     }
 
-    override fun clearAnswer() {
-        answer = null
-        widgetValueChanged()
-    }
-
     override fun getAnswer(): IAnswerData? {
         return if (answer.isNullOrEmpty()) null else StringData(answer!!)
     }

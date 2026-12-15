@@ -93,29 +93,6 @@ public class BearingWidgetTest {
     }
 
     @Test
-    public void clearAnswer_clearsWidgetAnswer() {
-        BearingWidget widget = createWidget(promptWithAnswer(new StringData("blah")));
-        widget.clearAnswer();
-        assertThat(widget.binding.widgetAnswerText.getAnswer(), is(""));
-    }
-
-    @Test
-    public void clearAnswer_updatesButtonLabel() {
-        BearingWidget widget = createWidget(promptWithAnswer(new StringData("blah")));
-        widget.clearAnswer();
-        assertThat(widget.binding.bearingButton.getText(), is(widgetActivity.getString(org.odk.collect.strings.R.string.get_bearing)));
-    }
-
-    @Test
-    public void clearAnswer_callsValueChangeListeners() {
-        BearingWidget widget = createWidget(promptWithAnswer(new StringData("blah")));
-        WidgetValueChangedListener valueChangedListener = mockValueChangedListener(widget);
-
-        widget.clearAnswer();
-        verify(valueChangedListener).widgetValueChanged(widget);
-    }
-
-    @Test
     public void setData_updatesWidgetAnswer() {
         BearingWidget widget = createWidget(promptWithAnswer(null));
         widget.setData("blah");

@@ -154,11 +154,6 @@ public class ExStringWidget extends QuestionWidget implements WidgetDataReceiver
     }
 
     @Override
-    public void clearAnswer() {
-        binding.widgetAnswerText.clearAnswer();
-    }
-
-    @Override
     public void setData(Object answer) {
         StringData stringData = ExternalAppsUtils.asStringData(answer);
         binding.widgetAnswerText.setAnswer(stringData == null ? null : stringData.getValue().toString());

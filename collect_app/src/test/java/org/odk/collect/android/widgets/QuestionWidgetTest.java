@@ -79,11 +79,6 @@ public class QuestionWidgetTest {
         }
 
         @Override
-        public void clearAnswer() {
-
-        }
-
-        @Override
         public void setOnLongClickListener(OnLongClickListener l) {
 
         }

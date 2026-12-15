@@ -12,5 +12,10 @@ public interface Widget {
     @Nullable
     IAnswerData getAnswer();
 
-    void clearAnswer();
+    /**
+     * Cleans up anything that isn't part of the answer itself (like files) when the answer is
+     * removed. The answer is removed from the form separately.
+     */
+    default void clearAnswer() {
+    }
 }

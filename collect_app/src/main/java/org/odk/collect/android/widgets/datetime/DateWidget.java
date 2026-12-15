@@ -97,13 +97,6 @@ public class DateWidget extends QuestionWidget implements WidgetDataReceiver {
     }
 
     @Override
-    public void clearAnswer() {
-        selectedDate = DateTimeUtils.getCurrentDateTime();
-        binding.dateAnswerText.setText(org.odk.collect.strings.R.string.no_date_selected);
-        widgetValueChanged();
-    }
-
-    @Override
     public void setData(Object answer) {
         if (answer instanceof LocalDateTime) {
             selectedDate = DateTimeUtils.getSelectedDate((LocalDateTime) answer, LocalDateTime.now());

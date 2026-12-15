@@ -71,17 +71,4 @@ public class RangePickerWidget extends QuestionWidget {
     public IAnswerData getAnswer() {
         return answer;
     }
-
-    @Override
-    public void clearAnswer() {
-        setUpNullValue();
-        widgetValueChanged();
-    }
-
-    private void setUpNullValue() {
-        answer = null;
-        progress = 0;
-        binding.widgetAnswerText.setText(getContext().getString(org.odk.collect.strings.R.string.no_value_selected));
-        binding.widgetButton.setText(getContext().getString(org.odk.collect.strings.R.string.select_value));
-    }
 }

@@ -79,12 +79,6 @@ public class BearingWidget extends QuestionWidget implements WidgetDataReceiver 
     }
 
     @Override
-    public void clearAnswer() {
-        binding.bearingButton.setText(getContext().getString(org.odk.collect.strings.R.string.get_bearing));
-        binding.widgetAnswerText.setAnswer(null);
-    }
-
-    @Override
     public IAnswerData getAnswer() {
         String answerText = binding.widgetAnswerText.getAnswer();
         return answerText.isEmpty() ? null : new StringData(answerText);

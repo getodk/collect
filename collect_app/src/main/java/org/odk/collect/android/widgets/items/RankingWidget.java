@@ -93,14 +93,6 @@ public class RankingWidget extends QuestionWidget implements WidgetDataReceiver 
     }
 
     @Override
-    public void clearAnswer() {
-        savedItems = null;
-        binding.answer.setText(null);
-        binding.answer.setVisibility(GONE);
-        widgetValueChanged();
-    }
-
-    @Override
     public void setOnLongClickListener(OnLongClickListener l) {
         binding.rankItemsButton.setOnLongClickListener(l);
         binding.answer.setOnLongClickListener(l);

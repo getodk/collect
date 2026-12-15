@@ -108,7 +108,6 @@ public class SelectOneWidget extends BaseSelectListWidget {
     @Override
     public void clearAnswer() {
         clearFollowingItemsetWidgets();
-        super.clearAnswer();
     }
 
     /**

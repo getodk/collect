@@ -61,12 +61,6 @@ public abstract class WidgetTest {
     public abstract void getAnswerShouldReturnExistingAnswerIfPromptHasExistingAnswer();
 
     @Test
-    public abstract void callingClearShouldRemoveTheExistingAnswer();
-
-    @Test
-    public abstract void callingClearShouldCallValueChangeListeners();
-
-    @Test
     public abstract void usingReadOnlyOptionShouldMakeAllClickableElementsDisabled();
 
 //    @Test

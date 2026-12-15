@@ -67,7 +67,7 @@ public class SelectMultiMinimalWidgetTest extends GeneralSelectMultiWidgetTest<S
         getSpyWidget().setData(Collections.singletonList(selectedChoice));
 
         assertThat(getSpyWidget().binding.answer.getText().toString(), is(selectedChoice.getValue()));
-        getSpyWidget().clearAnswer();
+        getSpyWidget().setData(Collections.emptyList());
         assertThat(getSpyWidget().binding.answer.getText().toString(), is("Select Answer"));
     }
 

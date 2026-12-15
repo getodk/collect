@@ -74,36 +74,6 @@ class RangePickerWidgetTest {
     }
 
     @Test
-    fun `clearAnswer clears widget answer`() {
-        val widget = createWidget(
-            QuestionWidgetHelpers.promptWithQuestionDefAndAnswer(
-                integerRangeQuestion,
-                IntegerData(4)
-            ),
-            false
-        )
-        widget.clearAnswer()
-
-        assertThat(widget.answer, nullValue())
-        assertThat(
-            widget.binding.widgetAnswerText.text,
-            equalTo(widget.context.getString(org.odk.collect.strings.R.string.no_value_selected))
-        )
-    }
-
-    @Test
-    fun `clearAnswer calls valueChangeListener`() {
-        val widget = createWidget(
-            QuestionWidgetHelpers.promptWithQuestionDefAndAnswer(integerRangeQuestion, null),
-            false
-        )
-        val valueChangedListener = QuestionWidgetHelpers.mockValueChangedListener(widget)
-        widget.clearAnswer()
-
-        verify(valueChangedListener).widgetValueChanged(widget)
-    }
-
-    @Test
     fun `clicking widget for long calls longClickListener`() {
         val listener = mock<OnLongClickListener>()
         val widget = createWidget(

@@ -63,11 +63,6 @@ public class StringWidget extends QuestionWidget {
     }
 
     @Override
-    public void clearAnswer() {
-        widgetAnswerText.clearAnswer();
-    }
-
-    @Override
     public IAnswerData getAnswer() {
         String answer = getAnswerText();
         return !answer.isEmpty() ? new StringData(answer) : null;

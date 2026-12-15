@@ -109,22 +109,6 @@ public class DateWidgetTest {
     }
 
     @Test
-    public void clearAnswer_clearsWidgetAnswer() {
-        DateWidget widget = createWidget(promptWithQuestionDefAndAnswer(questionDef, null));
-        widget.clearAnswer();
-        assertEquals(widget.binding.dateAnswerText.getText(), widget.getContext().getString(org.odk.collect.strings.R.string.no_date_selected));
-    }
-
-    @Test
-    public void clearAnswer_callsValueChangeListener() {
-        DateWidget widget = createWidget(promptWithQuestionDefAndAnswer(questionDef, new DateData(dateAnswer.toDate())));
-        WidgetValueChangedListener valueChangedListener = mockValueChangedListener(widget);
-        widget.clearAnswer();
-
-        verify(valueChangedListener).widgetValueChanged(widget);
-    }
-
-    @Test
     public void clickingButtonAndAnswerTextViewForLong_callsLongClickListener() {
         DateWidget widget = createWidget(promptWithQuestionDefAndAnswer(questionDef, new DateData(dateAnswer.toDate())));
         widget.setOnLongClickListener(onLongClickListener);

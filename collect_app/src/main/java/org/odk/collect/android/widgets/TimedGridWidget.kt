@@ -76,8 +76,6 @@ class TimedGridWidget(
 
     override fun getAnswer() = widgetDelegate.getAnswer()
 
-    override fun clearAnswer() {}
-
     override fun setOnLongClickListener(l: OnLongClickListener?) {}
 
     override fun onDetachedFromWindow() {

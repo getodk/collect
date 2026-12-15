@@ -67,12 +67,6 @@ class PrinterWidgetTest : QuestionWidgetTest<PrinterWidget, IAnswerData>() {
     override fun usingReadOnlyOptionShouldMakeAllClickableElementsDisabled() = Unit // ignore
 
     @Test
-    override fun callingClearShouldRemoveTheExistingAnswer() = Unit // ignore
-
-    @Test
-    override fun callingClearShouldCallValueChangeListeners() = Unit // ignore
-
-    @Test
     override fun getAnswerShouldReturnExistingAnswerIfPromptHasExistingAnswer() = Unit // ignore
 
     @Test

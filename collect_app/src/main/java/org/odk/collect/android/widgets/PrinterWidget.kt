@@ -39,8 +39,6 @@ class PrinterWidget(
 
     override fun getAnswer(): IAnswerData? = formEntryPrompt.answerValue
 
-    override fun clearAnswer() = Unit
-
     override fun registerToClearAnswerOnLongPress(activity: Activity?, viewGroup: ViewGroup?) = Unit
 
     private fun print() {

@@ -124,33 +124,6 @@ class BarcodeWidgetTest : QuestionWidgetTest<BarcodeWidget, StringData>() {
     }
 
     @Test
-    fun `#clearAnswer removes answer and updates button title`() {
-        formEntryPrompt = MockFormEntryPromptBuilder(formEntryPrompt)
-            .withAnswer(StringData("blah"))
-            .build()
-        val widget = createWidget()
-        widget.clearAnswer()
-
-        assertThat(
-            widget.answer,
-            equalTo(null)
-        )
-        composeRule.onNodeWithClickLabel(activity.getString(string.get_barcode)).assertIsDisplayed()
-    }
-
-    @Test
-    fun `#clearAnswer calls #valueChangeListener`() {
-        formEntryPrompt = MockFormEntryPromptBuilder(formEntryPrompt)
-            .withAnswer(StringData("blah"))
-            .build()
-        val widget = createWidget()
-        val valueChangedListener = QuestionWidgetHelpers.mockValueChangedListener(widget)
-        widget.clearAnswer()
-
-        verify(valueChangedListener).widgetValueChanged(widget)
-    }
-
-    @Test
     fun `#setData displays sanitized answer`() {
         val widget = createWidget()
         widget.setData("\ud800blah\b")

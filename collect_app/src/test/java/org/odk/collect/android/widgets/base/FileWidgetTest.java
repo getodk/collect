@@ -7,13 +7,17 @@ import net.bytebuddy.utility.RandomString;
 import org.javarosa.core.model.data.StringData;
 import org.junit.Test;
 import org.mockito.Mock;
+import org.odk.collect.android.listeners.WidgetValueChangedListener;
+import org.odk.collect.android.widgets.QuestionWidget;
 import org.odk.collect.android.widgets.interfaces.FileWidget;
 import org.odk.collect.shared.TempFiles;
 
 import java.io.File;
 
+import static org.junit.Assert.assertNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.odk.collect.android.widgets.support.QuestionWidgetHelpers.mockValueChangedListener;
 
 public abstract class FileWidgetTest<W extends FileWidget> extends BinaryWidgetTest<W, StringData> {
 
@@ -49,9 +53,22 @@ public abstract class FileWidgetTest<W extends FileWidget> extends BinaryWidgetT
 
     @Test
     public void callingClearAnswerShouldCallDeleteMediaAndRemoveTheExistingAnswer() {
-        super.callingClearShouldRemoveTheExistingAnswer();
+        getAnswerShouldReturnExistingAnswerIfPromptHasExistingAnswer();
 
         W widget = getSpyWidget();
+        widget.clearAnswer();
+
+        assertNull(widget.getAnswer());
         verify(widget).deleteFile();
+    }
+
+    @Test
+    public void callingClearShouldCallValueChangeListeners() {
+        when(formEntryPrompt.getAnswerText()).thenReturn(getInitialAnswer().getDisplayText());
+
+        QuestionWidget widget = (QuestionWidget) getWidget();
+        WidgetValueChangedListener valueChangedListener = mockValueChangedListener(widget);
+        widget.clearAnswer();
+        verify(valueChangedListener).widgetValueChanged(widget);
     }
 }

@@ -121,30 +121,6 @@ public class OSMWidgetTest {
     }
 
     @Test
-    public void clearAnswer_clearsWidgetAnswer() {
-        OSMWidget widget = createWidget(promptWithAnswer(new StringData("blah")));
-        widget.clearAnswer();
-        assertThat(widget.binding.osmFileHeaderText.getVisibility(), is(View.GONE));
-        assertThat(widget.binding.osmFileText.getText(), is(""));
-    }
-
-    @Test
-    public void clearAnswer_showsCaptureOsmButton() {
-        OSMWidget widget = createWidget(promptWithAnswer(new StringData("blah")));
-        widget.clearAnswer();
-        assertThat(widget.binding.launchOpenMapKitButton.getText(), is(widgetActivity.getString(org.odk.collect.strings.R.string.capture_osm)));
-    }
-
-    @Test
-    public void clearAnswer_callsValueChangeListeners() {
-        OSMWidget widget = createWidget(promptWithAnswer(new StringData("blah")));
-        WidgetValueChangedListener valueChangedListener = mockValueChangedListener(widget);
-
-        widget.clearAnswer();
-        verify(valueChangedListener).widgetValueChanged(widget);
-    }
-
-    @Test
     public void clickingButtonAndAnswerTextViewForLong_callsLongClickListener() {
         View.OnLongClickListener listener = mock(View.OnLongClickListener.class);
         OSMWidget widget = createWidget(promptWithAnswer(null));

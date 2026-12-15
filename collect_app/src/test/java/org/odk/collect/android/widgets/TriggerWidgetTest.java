@@ -38,14 +38,6 @@ public class TriggerWidgetTest {
     }
 
     @Test
-    public void clearAnswer_clearsWidgetAnswer() {
-        TriggerWidget widget = createWidget(promptWithAnswer(new StringData("OK")));
-
-        widget.clearAnswer();
-        assertThat(widget.getAnswer(), nullValue());
-    }
-
-    @Test
     public void usingReadOnlyOption_makesAllClickableElementsDisabled() {
         TriggerWidget widget = createWidget(promptWithReadOnly());
         assertThat(widget.getCheckBox().getVisibility(), equalTo(View.VISIBLE));
