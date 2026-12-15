@@ -472,6 +472,23 @@ public class FormEntryViewModelTest {
     }
 
     @Test
+    public void answerQuestion_whenQuestionIsAutoAdvance_andAnswerIsNull_doesNotMoveForward() {
+        TreeReference reference = new TreeReference();
+        reference.add("blah", TreeReference.INDEX_UNBOUND);
+        FormIndex formIndex = new FormIndex(null, 1, 1, reference);
+        FormEntryPrompt prompt = new MockFormEntryPromptBuilder()
+                .withControlType(CONTROL_SELECT_ONE)
+                .withAppearance(Appearances.QUICK)
+                .build();
+        formController.setPrompt(formIndex, prompt);
+
+        FormIndex originalIndex = formController.getFormIndex();
+        viewModel.answerQuestion(formIndex, null);
+        scheduler.flush(true);
+        assertThat(formController.getFormIndex(), equalTo(originalIndex));
+    }
+
+    @Test
     public void answerQuestion_whenQuestionIsAutoAdvance_andAnswerViolatesConstraint_setsFailedConstraint() {
         TreeReference reference = new TreeReference();
         reference.add("blah", TreeReference.INDEX_UNBOUND);
