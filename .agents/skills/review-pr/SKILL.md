@@ -52,18 +52,20 @@ Tag each finding with a priority level in the title:
 
 Your output must follow one of these exact structures — nothing before, nothing after, no extra sections (no summary of what you reviewed, no verification section, no "changes reviewed" section):
 
-With findings:
+With findings (the verdict should either be "correct" or "needs attention":
 
 ```
-[Priority] file:line — Explanation of the issue.
+## [<Priority>] <file>:<line>
 
-Verdict: "correct" or "needs attention"
+<Explanation of the issue>
+
+**Verdict: <verdict>**
 ```
 
 Without findings (omit the findings entirely — do not write "no findings" or leave a placeholder):
 
 ```
-Verdict: correct
+**Verdict: correct**
 ```
 
 Rules for the findings:
