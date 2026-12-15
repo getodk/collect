@@ -571,8 +571,6 @@
   <string name="show_how_to_modify_map">Voir comment modifier la carte</string>
   <!--Title for instructions on how to modify map features-->
   <string name="how_to_modify_map">Comment modifier la carte</string>
-  <!--Instruction in a list on how to move a point-->
-  <string name="long_press_to_move_point_info_item">Appuyer longuement pour déplacer le point</string>
   <!--Instruction in a list on how to remove the most recently added point-->
   <string name="remove_last_point_info_item">Supprimer le dernier point</string>
   <!--Instruction in a list on how to delete the current shape to start over-->
