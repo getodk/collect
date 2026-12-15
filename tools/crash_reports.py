@@ -10,12 +10,14 @@ from google.cloud import bigquery
 from google.auth.exceptions import DefaultCredentialsError
 
 QUERY_TEMPLATE = """
-    SELECT t.issue_id,
+    SELECT t.issue_id AS id,
+           ANY_VALUE(t.issue_title) AS title,
            COUNT(DISTINCT t.installation_uuid) as users
-    FROM `api-project-322300403941.firebase_crashlytics.org_odk_collect_android_ANDROID` as t,
-         UNNEST(exceptions) as e
+    FROM `api-project-322300403941.firebase_crashlytics.org_odk_collect_android_ANDROID` AS t,
+         UNNEST(exceptions) AS e
     WHERE is_fatal = true
       AND t.issue_title != "java.lang.OutOfMemoryError"
+      AND t.issue_title != "jdk.internal.ref.CleanerImpl$PhantomCleanableRef.performCleanup"
       AND t.issue_subtitle != "java.lang.OutOfMemoryError"
       AND t.issue_subtitle != "com.android.internal.os.BinderInternal$GcWatcher.finalize"
       AND t.issue_subtitle !=
@@ -23,6 +25,7 @@ QUERY_TEMPLATE = """
       AND t.issue_subtitle != "android.os.ThreadLocalWorkSource.setUid"
       AND t.issue_subtitle != "java.lang.Object.wait"
       AND e.type != "java.lang.OutOfMemoryError"
+      AND e.exception_message != "com.android.internal.os.BinderInternal$GcWatcher.finalize() timed out after 10 seconds"
       AND STARTS_WITH(t.application.display_version, "{version}.")
     GROUP BY t.issue_id
     ORDER BY users DESC
@@ -53,7 +56,7 @@ def main() -> int:
 
     print("Top 10 crashes by users affected:\n")
     for row in results:
-        print(f"https://console.firebase.google.com/project/api-project-322300403941/crashlytics/app/android:org.odk.collect.android/issues/{row.issue_id}\n")
+        print(f"{row.title}: https://console.firebase.google.com/project/api-project-322300403941/crashlytics/app/android:org.odk.collect.android/issues/{row.id}\n")
 
     return 0
 
