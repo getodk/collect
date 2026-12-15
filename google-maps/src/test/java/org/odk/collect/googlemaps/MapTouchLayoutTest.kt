@@ -65,8 +65,8 @@ class MapTouchLayoutTest {
     @Test
     fun `a touch that does not start on a marker is passed to the map`() {
         touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
-        touch(MotionEvent.ACTION_MOVE, Position(300f, 300f))
-        touch(MotionEvent.ACTION_UP, Position(300f, 300f))
+        touch(MotionEvent.ACTION_MOVE, Position(100f + touchSlop + 1, 100f))
+        touch(MotionEvent.ACTION_UP, Position(100f + touchSlop + 1, 100f))
 
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP))
     }
@@ -76,8 +76,8 @@ class MapTouchLayoutTest {
         mapTouchLayout.markerDragListener = null
 
         touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
-        touch(MotionEvent.ACTION_MOVE, Position(300f, 300f))
-        touch(MotionEvent.ACTION_UP, Position(300f, 300f))
+        touch(MotionEvent.ACTION_MOVE, Position(100f + touchSlop + 1, 100f))
+        touch(MotionEvent.ACTION_UP, Position(100f + touchSlop + 1, 100f))
 
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP))
     }
@@ -88,7 +88,7 @@ class MapTouchLayoutTest {
 
         touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
         touch(MotionEvent.ACTION_POINTER_DOWN, Position(100f, 100f), Position(500f, 500f))
-        touch(MotionEvent.ACTION_MOVE, Position(50f, 50f), Position(700f, 700f))
+        touch(MotionEvent.ACTION_MOVE, Position(100f + touchSlop + 1, 100f), Position(500f, 500f))
 
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_MOVE))
     }
@@ -98,7 +98,7 @@ class MapTouchLayoutTest {
         markerDragListener.isOnMarker = true
 
         touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
-        touch(MotionEvent.ACTION_MOVE, Position(200f, 200f))
+        touch(MotionEvent.ACTION_MOVE, Position(100f + touchSlop + 1, 100f))
         touch(MotionEvent.ACTION_MOVE, Position(300f, 300f))
         touch(MotionEvent.ACTION_POINTER_DOWN, Position(300f, 300f), Position(800f, 800f))
         touch(MotionEvent.ACTION_MOVE, Position(400f, 400f), Position(800f, 800f))
@@ -113,8 +113,8 @@ class MapTouchLayoutTest {
         markerDragListener.isOnMarker = true
 
         touch(MotionEvent.ACTION_DOWN, Position(100f, 100f))
-        touch(MotionEvent.ACTION_MOVE, Position(200f, 200f))
-        touch(MotionEvent.ACTION_CANCEL, Position(200f, 200f))
+        touch(MotionEvent.ACTION_MOVE, Position(100f + touchSlop + 1, 100f))
+        touch(MotionEvent.ACTION_CANCEL, Position(100f + touchSlop + 1, 100f))
 
         assertThat(markerDragListener.calls, contains("dragEnd"))
     }
