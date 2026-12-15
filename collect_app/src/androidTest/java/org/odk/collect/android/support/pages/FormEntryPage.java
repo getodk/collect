@@ -291,6 +291,12 @@ public class FormEntryPage extends Page<FormEntryPage> {
         return clickOnTextInDialog(org.odk.collect.strings.R.string.discard_answer, this);
     }
 
+    public ErrorDialog removeResponseWithError(boolean isFatal) {
+        onView(withText(org.odk.collect.strings.R.string.clear_answer)).perform(click());
+        clickOnTextInDialog(org.odk.collect.strings.R.string.discard_answer);
+        return new ErrorDialog().assertOnPage(isFatal);
+    }
+
     public AddNewRepeatDialog swipeToNextQuestionWithRepeatGroup(String repeatName) {
         flingLeft();
         return WaitFor.waitFor(() -> new AddNewRepeatDialog(repeatName).assertOnPage());

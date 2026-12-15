@@ -455,6 +455,36 @@ public class FormEntryViewModelTest {
     }
 
     @Test
+    public void answerQuestion_whenThereIsAnErrorSaving_setsErrorWithMessage() {
+        TreeReference reference = new TreeReference();
+        reference.add("blah", TreeReference.INDEX_UNBOUND);
+        FormIndex formIndex = new FormIndex(null, 1, 1, reference);
+        FormEntryPrompt prompt = new MockFormEntryPromptBuilder().build();
+        formController.setPrompt(formIndex, prompt);
+        formController.setSaveError(new JavaRosaException(new IOException("OH NO")));
+
+        viewModel.answerQuestion(formIndex, new StringData("answer"));
+        scheduler.flush(true);
+
+        assertThat(viewModel.getError().getValue(), equalTo(new FormError.NonFatal("OH NO")));
+    }
+
+    @Test
+    public void answerQuestion_whenThereIsAnErrorSaving_updatesScreen() {
+        TreeReference reference = new TreeReference();
+        reference.add("blah", TreeReference.INDEX_UNBOUND);
+        FormIndex formIndex = new FormIndex(null, 1, 1, reference);
+        FormEntryPrompt prompt = new MockFormEntryPromptBuilder().build();
+        formController.setPrompt(formIndex, prompt);
+        formController.setSaveError(new JavaRosaException(new IOException("OH NO")));
+
+        viewModel.answerQuestion(formIndex, new StringData("answer"));
+        scheduler.flush(true);
+
+        assertThat(getOrAwaitValue(viewModel.getCurrentIndex()).getQuestionIndex(), equalTo(formIndex));
+    }
+
+    @Test
     public void answerQuestion_whenQuestionIsAutoAdvance_movesForward() {
         TreeReference reference = new TreeReference();
         reference.add("blah", TreeReference.INDEX_UNBOUND);

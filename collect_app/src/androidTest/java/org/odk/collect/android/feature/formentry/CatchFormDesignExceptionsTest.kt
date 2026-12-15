@@ -66,8 +66,9 @@ class CatchFormDesignExceptionsTest {
             .copyForm("validate.xml")
             .startBlankForm("validate")
             .longPressOnQuestion("year")
-            .removeResponse()
-            .swipeToNextQuestionWithError(false)
+            .removeResponseWithError(false)
             .checkIsTextDisplayedOnDialog("The value \"-01-01\" can't be converted to a date.")
+            .clickOK(FormEntryPage("validate"))
+            .assertTextDoesNotExist("2019")
     }
 }
