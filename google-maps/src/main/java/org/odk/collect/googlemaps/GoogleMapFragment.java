@@ -135,35 +135,6 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
         scaleView = view.findViewById(R.id.scale_view);
 
         MapTouchLayout mapTouchLayout = view.findViewById(R.id.map_touch_layout);
-        mapTouchLayout.setMarkerDragListener(new MapTouchLayout.MarkerDragListener() {
-            @Override
-            public boolean onTouchDown(Point point) {
-                draggedMarker = findDraggableMarker(point);
-                return draggedMarker != null;
-            }
-
-            @Override
-            public void onDrag(LatLng latLng) {
-                if (isDraggedMarkerOnMap()) {
-                    draggedMarker.setPosition(latLng);
-                    onMarkerDrag(draggedMarker);
-                }
-            }
-
-            @Override
-            public void onDragEnd() {
-                if (isDraggedMarkerOnMap()) {
-                    onMarkerDragEnd(draggedMarker);
-                }
-                draggedMarker = null;
-            }
-
-            // The marker is removed when its feature is redrawn mid-drag (e.g. in automatic
-            // recording) and then it no longer belongs to any feature
-            private boolean isDraggedMarkerOnMap() {
-                return draggedMarker != null && getFeatureId(draggedMarker) != -1;
-            }
-        });
 
         SupportMapFragment mapFragment = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.map);
         mapFragment.getMapAsync((GoogleMap googleMap) -> {
@@ -175,7 +146,35 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
                 return;
             }
             this.map = googleMap;
-            mapTouchLayout.setScreenToMap(point -> googleMap.getProjection().fromScreenLocation(point));
+            mapTouchLayout.setMarkerDragListener(new MapTouchLayout.MarkerDragListener() {
+                @Override
+                public boolean onTouchDown(Point point) {
+                    draggedMarker = findDraggableMarker(point);
+                    return draggedMarker != null;
+                }
+
+                @Override
+                public void onDrag(Point point) {
+                    if (isDraggedMarkerOnMap()) {
+                        draggedMarker.setPosition(googleMap.getProjection().fromScreenLocation(point));
+                        onMarkerDrag(draggedMarker);
+                    }
+                }
+
+                @Override
+                public void onDragEnd() {
+                    if (isDraggedMarkerOnMap()) {
+                        onMarkerDragEnd(draggedMarker);
+                    }
+                    draggedMarker = null;
+                }
+
+                // The marker is removed when its feature is redrawn mid-drag (e.g. in automatic
+                // recording) and then it no longer belongs to any feature
+                private boolean isDraggedMarkerOnMap() {
+                    return draggedMarker != null && getFeatureId(draggedMarker) != -1;
+                }
+            });
             googleMap.setMapType(mapType);
             googleMap.setOnMapClickListener(this);
             googleMap.setOnMapLongClickListener(this);
@@ -461,8 +460,8 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
 
     private LatLng getTapLocation(Marker marker) {
         MapTouchLayout mapTouchLayout = requireView().findViewById(R.id.map_touch_layout);
-        LatLng tap = mapTouchLayout.consumeLastTap();
-        return tap != null ? tap : marker.getPosition();
+        Point tap = mapTouchLayout.consumeLastTap();
+        return tap != null ? map.getProjection().fromScreenLocation(tap) : marker.getPosition();
     }
 
     @Override

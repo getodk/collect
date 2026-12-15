@@ -6,7 +6,6 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.widget.FrameLayout
-import com.google.android.gms.maps.model.LatLng
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -27,16 +26,14 @@ internal class MapTouchLayout @JvmOverloads constructor(
 
     var markerDragListener: MarkerDragListener? = null
 
-    var screenToMap: ((Point) -> LatLng)? = null
-
-    private var lastTap: LatLng? = null
+    private var lastTap: Point? = null
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private var downX = 0f
     private var downY = 0f
     private var touchStartedOnMarker = false
     private var dragging = false
 
-    fun consumeLastTap(): LatLng? {
+    fun consumeLastTap(): Point? {
         return lastTap.also { lastTap = null }
     }
 
@@ -46,7 +43,7 @@ internal class MapTouchLayout @JvmOverloads constructor(
                 dragging = false
                 downX = ev.x
                 downY = ev.y
-                touchStartedOnMarker = screenToMap != null && markerDragListener?.onTouchDown(toPoint(ev)) == true
+                touchStartedOnMarker = markerDragListener?.onTouchDown(toPoint(ev)) == true
             }
 
             MotionEvent.ACTION_POINTER_DOWN -> {
@@ -56,7 +53,7 @@ internal class MapTouchLayout @JvmOverloads constructor(
 
             MotionEvent.ACTION_MOVE -> {
                 if (dragging) {
-                    toLatLng(ev)?.let { markerDragListener?.onDrag(it) }
+                    markerDragListener?.onDrag(toPoint(ev))
                     return true
                 }
                 if (touchStartedOnMarker && hypot(ev.x - downX, ev.y - downY) > touchSlop) {
@@ -68,7 +65,7 @@ internal class MapTouchLayout @JvmOverloads constructor(
 
             MotionEvent.ACTION_UP -> {
                 if (dragging) return endDrag()
-                lastTap = toLatLng(ev)
+                lastTap = toPoint(ev)
             }
 
             MotionEvent.ACTION_CANCEL -> if (dragging) return endDrag()
@@ -89,10 +86,6 @@ internal class MapTouchLayout @JvmOverloads constructor(
         cancel.recycle()
     }
 
-    private fun toLatLng(ev: MotionEvent): LatLng? {
-        return screenToMap?.invoke(toPoint(ev))
-    }
-
     private fun toPoint(ev: MotionEvent): Point {
         return Point(ev.x.roundToInt(), ev.y.roundToInt())
     }
@@ -100,7 +93,7 @@ internal class MapTouchLayout @JvmOverloads constructor(
     interface MarkerDragListener {
         /** Returns whether the touch started on a draggable marker. */
         fun onTouchDown(point: Point): Boolean
-        fun onDrag(latLng: LatLng)
+        fun onDrag(point: Point)
         fun onDragEnd()
     }
 }

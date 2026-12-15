@@ -9,10 +9,8 @@ import android.view.View
 import android.view.ViewConfiguration
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.google.android.gms.maps.model.LatLng
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.contains
-import org.hamcrest.Matchers.empty
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.nullValue
 import org.junit.Test
@@ -28,8 +26,6 @@ class MapTouchLayoutTest {
         it.addView(map)
         map.layout(0, 0, 1000, 1000)
         it.markerDragListener = markerDragListener
-        // Scaled down so that latitudes stay within the valid range
-        it.screenToMap = { point -> LatLng(point.y / 10.0, point.x / 10.0) }
     }
 
     @Test
@@ -38,7 +34,7 @@ class MapTouchLayoutTest {
         touch(MotionEvent.ACTION_UP, Finger(100f, 100f))
 
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP))
-        assertThat(mapTouchLayout.consumeLastTap(), equalTo(LatLng(10.0, 10.0)))
+        assertThat(mapTouchLayout.consumeLastTap(), equalTo(Point(100, 100)))
         assertThat(mapTouchLayout.consumeLastTap(), nullValue())
     }
 
@@ -63,7 +59,7 @@ class MapTouchLayoutTest {
         touch(MotionEvent.ACTION_UP, Finger(300f, 300f))
 
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL))
-        assertThat(markerDragListener.calls, contains("drag(30.0, 30.0)", "dragEnd"))
+        assertThat(markerDragListener.calls, contains("drag(300, 300)", "dragEnd"))
     }
 
     @Test
@@ -76,17 +72,14 @@ class MapTouchLayoutTest {
     }
 
     @Test
-    fun `a touch on a marker before the map is ready is passed to the map and not recorded`() {
-        mapTouchLayout.screenToMap = null
-        markerDragListener.isOnMarker = true
+    fun `a touch without a drag listener is passed to the map`() {
+        mapTouchLayout.markerDragListener = null
 
         touch(MotionEvent.ACTION_DOWN, Finger(100f, 100f))
         touch(MotionEvent.ACTION_MOVE, Finger(300f, 300f))
         touch(MotionEvent.ACTION_UP, Finger(300f, 300f))
 
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP))
-        assertThat(markerDragListener.calls, empty())
-        assertThat(mapTouchLayout.consumeLastTap(), nullValue())
     }
 
     @Test
@@ -111,7 +104,7 @@ class MapTouchLayoutTest {
         touch(MotionEvent.ACTION_MOVE, Finger(400f, 400f), Finger(800f, 800f, id = 1))
         touch(MotionEvent.ACTION_UP, Finger(400f, 400f))
 
-        assertThat(markerDragListener.calls, contains("drag(30.0, 30.0)", "dragEnd"))
+        assertThat(markerDragListener.calls, contains("drag(300, 300)", "dragEnd"))
         assertThat(map.actions, contains(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_CANCEL))
     }
 
@@ -165,8 +158,8 @@ class MapTouchLayoutTest {
 
         override fun onTouchDown(point: Point) = isOnMarker
 
-        override fun onDrag(latLng: LatLng) {
-            calls.add("drag(${latLng.latitude}, ${latLng.longitude})")
+        override fun onDrag(point: Point) {
+            calls.add("drag(${point.x}, ${point.y})")
         }
 
         override fun onDragEnd() {
