@@ -56,6 +56,9 @@ internal class MapTouchLayout @JvmOverloads constructor(
                     markerDragListener?.onDrag(toPoint(ev))
                     return true
                 }
+                // Fingers move slightly even during a tap, so only start dragging once the touch has
+                // moved further than that. The map has seen the start of the touch but won't see the
+                // rest of it, so tell it that the touch was cancelled.
                 if (touchStartedOnMarker && hypot(ev.x - downX, ev.y - downY) > touchSlop) {
                     dragging = true
                     cancelMapGesture(ev)

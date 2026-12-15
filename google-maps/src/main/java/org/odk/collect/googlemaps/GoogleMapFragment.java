@@ -634,7 +634,6 @@ public class GoogleMapFragment extends MapViewModelMapFragment implements
     }
 
     private @Nullable Marker findDraggableMarker(Point touch) {
-        // When markers overlap, the last match wins
         Marker draggableMarker = null;
         Projection projection = map.getProjection();
         for (MapFeature feature : features.values()) {
