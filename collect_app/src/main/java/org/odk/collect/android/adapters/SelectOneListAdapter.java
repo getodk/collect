@@ -143,18 +143,6 @@ public class SelectOneListAdapter extends AbstractSelectListAdapter implements C
                 : Collections.singletonList(getSelectedItem());
     }
 
-    @Override
-    public void clearAnswer() {
-        if (selectedRadioButton != null) {
-            selectedRadioButton.setChecked(false);
-        }
-        selectedValue = null;
-        if (selectedItem != null) {
-            selectedItem.setBackground(null);
-            selectedItem = null;
-        }
-    }
-
     public Selection getSelectedItem() {
         if (selectedValue != null) {
             for (SelectChoice item : items) {
