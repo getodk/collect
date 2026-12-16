@@ -66,8 +66,10 @@ public class ExImageWidget extends QuestionWidget implements FileWidget, WidgetD
 
     @Override
     public void deleteFile() {
-        questionMediaManager.deleteAnswerFile(getFormEntryPrompt().getIndex().toString(), answerFile.getAbsolutePath());
-        answerFile = null;
+        if (answerFile != null) {
+            questionMediaManager.deleteAnswerFile(getFormEntryPrompt().getIndex().toString(), answerFile.getAbsolutePath());
+            answerFile = null;
+        }
     }
 
     @Override

@@ -976,9 +976,7 @@ public class FormFillingActivity extends LocalizedActivity implements CollectCom
      * Removes the answer from the form, after letting the widget clean up (delete files for example).
      */
     private void clearAnswer(QuestionWidget qw) {
-        if (qw.getAnswer() != null) {
-            qw.cleanUpAnswer();
-        }
+        qw.cleanUpAnswer();
         formEntryViewModel.answerQuestion(qw.getFormEntryPrompt().getIndex(), null);
     }
 

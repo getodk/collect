@@ -117,8 +117,10 @@ public class AudioWidget extends QuestionWidget implements FileWidget, WidgetDat
     @Override
     public void deleteFile() {
         audioPlayer.stop();
-        questionMediaManager.deleteAnswerFile(getFormEntryPrompt().getIndex().toString(), getAudioFile().getAbsolutePath());
-        binaryName = null;
+        if (binaryName != null) {
+            questionMediaManager.deleteAnswerFile(getFormEntryPrompt().getIndex().toString(), getAudioFile().getAbsolutePath());
+            binaryName = null;
+        }
     }
 
     @Override

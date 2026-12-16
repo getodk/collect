@@ -68,8 +68,10 @@ public class ExAudioWidget extends QuestionWidget implements FileWidget, WidgetD
     @Override
     public void deleteFile() {
         audioPlayer.stop();
-        questionMediaManager.deleteAnswerFile(getFormEntryPrompt().getIndex().toString(), answerFile.getAbsolutePath());
-        answerFile = null;
+        if (answerFile != null) {
+            questionMediaManager.deleteAnswerFile(getFormEntryPrompt().getIndex().toString(), answerFile.getAbsolutePath());
+            answerFile = null;
+        }
     }
 
     @Override
