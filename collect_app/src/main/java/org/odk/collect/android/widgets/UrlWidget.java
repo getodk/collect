@@ -19,7 +19,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.net.Uri;
 import android.view.View;
-import android.view.ViewGroup;
 
 import org.javarosa.core.model.data.IAnswerData;
 import org.javarosa.core.model.data.StringData;
@@ -51,8 +50,8 @@ public class UrlWidget extends QuestionWidget {
     }
 
     @Override
-    protected void registerToClearAnswerOnLongPress(Activity activity, ViewGroup viewGroup) {
-        // The URL is read-only
+    public boolean canRemoveAnswer() {
+        return false;
     }
 
     @Override

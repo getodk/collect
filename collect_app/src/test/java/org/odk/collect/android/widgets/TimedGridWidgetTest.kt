@@ -2,7 +2,7 @@ package org.odk.collect.android.widgets
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.hamcrest.MatcherAssert.assertThat
-import org.hamcrest.Matchers.empty
+import org.hamcrest.Matchers.equalTo
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.any
@@ -20,8 +20,7 @@ import org.odk.collect.android.widgets.support.QuestionWidgetHelpers.widgetTestA
 class TimedGridWidgetTest {
 
     @Test
-    fun `widget is not registered for context menu`() {
-        val activity = widgetTestActivity()
+    fun `#canRemoveAnswer returns false`() {
         val choices = listOf(selectChoice("a"), selectChoice("b"))
         val prompt = MockFormEntryPromptBuilder()
             .withAppearance(Appearances.X_TIMED_GRID)
@@ -32,7 +31,7 @@ class TimedGridWidgetTest {
             on { loadSelectChoices(any()) } doReturn choices
         }
 
-        TimedGridWidget(activity, QuestionDetails(prompt), widgetDependencies(), formEntryViewModel)
-        assertThat(activity.viewsRegisterForContextMenu, empty())
+        val widget = TimedGridWidget(widgetTestActivity(), QuestionDetails(prompt), widgetDependencies(), formEntryViewModel)
+        assertThat(widget.canRemoveAnswer(), equalTo(false))
     }
 }

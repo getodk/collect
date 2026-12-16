@@ -989,7 +989,10 @@ public class FormFillingActivity extends LocalizedActivity implements CollectCom
             super.onCreateContextMenu(menu, v, menuInfo);
             FormController formController = getFormController();
 
-            menu.add(0, v.getId(), 0, getString(org.odk.collect.strings.R.string.clear_answer));
+            QuestionWidget widget = getWidgetWithId(v.getId());
+            if (widget != null && widget.canRemoveAnswer()) {
+                menu.add(0, v.getId(), 0, getString(org.odk.collect.strings.R.string.clear_answer));
+            }
             if (formController.indexContainsRepeatableGroup()) {
                 menu.add(0, DELETE_REPEAT, 0, getString(org.odk.collect.strings.R.string.delete_repeat));
             }
@@ -1002,18 +1005,27 @@ public class FormFillingActivity extends LocalizedActivity implements CollectCom
         if (item.getItemId() == DELETE_REPEAT) {
             DialogFragmentUtils.showIfNotShowing(DeleteRepeatDialogFragment.class, getSupportFragmentManager());
         } else {
-            ODKView odkView = getCurrentViewIfODKView();
-            if (odkView != null) {
-                for (QuestionWidget qw : odkView.getWidgets()) {
-                    if (item.getItemId() == qw.getId()) {
-                        createClearDialog(qw);
-                        break;
-                    }
-                }
+            QuestionWidget widget = getWidgetWithId(item.getItemId());
+            if (widget != null) {
+                createClearDialog(widget);
             }
         }
 
         return super.onContextItemSelected(item);
+    }
+
+    @Nullable
+    private QuestionWidget getWidgetWithId(int id) {
+        ODKView odkView = getCurrentViewIfODKView();
+        if (odkView != null) {
+            for (QuestionWidget widget : odkView.getWidgets()) {
+                if (widget.getId() == id) {
+                    return widget;
+                }
+            }
+        }
+
+        return null;
     }
 
     public void deleteGroup() {

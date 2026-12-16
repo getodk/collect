@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<h:html xmlns="http://www.w3.org/2002/xforms" xmlns:h="http://www.w3.org/1999/xhtml">
+    <h:head>
+        <h:title>Url question in repeat</h:title>
+        <model>
+            <instance>
+                <data id="url-question-in-repeat">
+                    <url_outside_repeat>https://getodk.org</url_outside_repeat>
+                    <repeat>
+                        <url_in_repeat>https://docs.getodk.org</url_in_repeat>
+                    </repeat>
+                </data>
+            </instance>
+            <bind nodeset="/data/url_outside_repeat" type="string"/>
+            <bind nodeset="/data/repeat/url_in_repeat" type="string"/>
+        </model>
+    </h:head>
+    <h:body>
+        <input appearance="url" ref="/data/url_outside_repeat">
+            <label>Url outside repeat</label>
+        </input>
+        <group ref="/data/repeat">
+            <label>Repeat</label>
+            <repeat nodeset="/data/repeat">
+                <input appearance="url" ref="/data/repeat/url_in_repeat">
+                    <label>Url in repeat</label>
+                </input>
+            </repeat>
+        </group>
+    </h:body>
+</h:html>

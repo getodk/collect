@@ -56,9 +56,9 @@ public class UrlWidgetTest {
     }
 
     @Test
-    public void widgetIsNotRegisteredForContextMenu() {
-        createWidget(promptWithAnswer(new StringData("blah")));
-        assertThat(spyActivity.viewsRegisterForContextMenu.isEmpty(), equalTo(true));
+    public void canRemoveAnswer_returnsFalse() {
+        UrlWidget widget = createWidget(promptWithAnswer(new StringData("blah")));
+        assertThat(widget.canRemoveAnswer(), equalTo(false));
     }
 
     @Test

@@ -313,6 +313,14 @@ public abstract class QuestionWidget extends FrameLayout implements Widget {
     }
 
     /**
+     * Determines whether the user can remove the answer using the long press menu. Should be
+     * overridden by widgets that don't have an answer or don't let the user change it.
+     */
+    public boolean canRemoveAnswer() {
+        return true;
+    }
+
+    /**
      * Register this widget's child views to pop up a context menu to clear the widget when the
      * user long presses on it. Widget subclasses may override this if some or all of their
      * components need to intercept long presses.

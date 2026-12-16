@@ -15,14 +15,12 @@
 package org.odk.collect.android.widgets.items;
 
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.ImageView.ScaleType;
 import android.widget.LinearLayout;
@@ -198,8 +196,8 @@ public class LabelWidget extends QuestionWidget {
     }
 
     @Override
-    protected void registerToClearAnswerOnLongPress(Activity activity, ViewGroup viewGroup) {
-        // There is no answer to remove
+    public boolean canRemoveAnswer() {
+        return false;
     }
 
     @Override
