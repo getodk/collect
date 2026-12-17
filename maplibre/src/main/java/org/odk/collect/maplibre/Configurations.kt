@@ -13,15 +13,15 @@ object Configurations {
             styleOptions = mapOf(
                 "mapbox://styles/mapbox/streets-v11" to StyleOption(
                     name = R.string.streets,
-                    BasemapUri.Mapbox("mapbox://styles/mapbox/streets-v11")
+                    BasemapUri.Mapbox("mapbox://styles/mapbox/streets-v12")
                 ),
                 "mapbox://styles/mapbox/light-v10" to StyleOption(
                     name = R.string.light,
-                    BasemapUri.Mapbox("mapbox://styles/mapbox/light-v10")
+                    BasemapUri.Mapbox("mapbox://styles/mapbox/light-v11")
                 ),
                 "mapbox://styles/mapbox/dark-v10" to StyleOption(
                     name = R.string.dark,
-                    BasemapUri.Mapbox("mapbox://styles/mapbox/dark-v10")
+                    BasemapUri.Mapbox("mapbox://styles/mapbox/dark-v11")
                 ),
                 "mapbox://styles/mapbox/satellite-v9" to StyleOption(
                     name = R.string.satellite,
@@ -29,11 +29,11 @@ object Configurations {
                 ),
                 "mapbox://styles/mapbox/satellite-streets-v11" to StyleOption(
                     name = R.string.hybrid,
-                    BasemapUri.Mapbox("mapbox://styles/mapbox/satellite-streets-v11")
+                    BasemapUri.Mapbox("mapbox://styles/mapbox/satellite-streets-v12")
                 ),
                 "mapbox://styles/mapbox/outdoors-v11" to StyleOption(
                     name = R.string.outdoors,
-                    BasemapUri.Mapbox("mapbox://styles/mapbox/outdoors-v11")
+                    BasemapUri.Mapbox("mapbox://styles/mapbox/outdoors-v12")
                 )
             )
         ),
