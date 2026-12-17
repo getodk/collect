@@ -6,7 +6,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import org.odk.collect.android.formmanagement.download.FormDownloadException
 import org.odk.collect.android.formmanagement.download.ServerFormDownloader
-import org.odk.collect.android.formmanagement.matchexactly.ServerFormsSynchronizer
+import org.odk.collect.android.formmanagement.download.downloadAndProcessForms
+import org.odk.collect.android.formmanagement.download.downloadForms
 import org.odk.collect.android.formmanagement.metadata.FormMetadataParser
 import org.odk.collect.android.notifications.Notifier
 import org.odk.collect.android.projects.ProjectDependencyModule
@@ -16,8 +17,12 @@ import org.odk.collect.androidshared.data.DataService
 import org.odk.collect.forms.Form
 import org.odk.collect.forms.FormSourceException
 import org.odk.collect.projects.ProjectDependencyFactory
+import org.odk.collect.settings.enums.FormUpdateMode
+import org.odk.collect.settings.enums.getFormUpdateMode
 import org.odk.collect.settings.keys.ProjectKeys
-import java.io.File
+import org.odk.collect.shared.TempFiles
+import org.odk.collect.shared.result.Result
+import org.odk.collect.shared.result.onError
 import java.util.function.Supplier
 
 class FormsDataService(
@@ -67,10 +72,11 @@ class FormsDataService(
         val projectDependencies = projectDependencyModuleFactory.create(projectId)
         projectDependencies.formsLock.withLock { acquiredLock ->
             if (acquiredLock) {
-                startSync(projectId)
-                syncWithStorage(projectId)
+                if (projectDependencies.generalSettings.getFormUpdateMode() != FormUpdateMode.MATCH_EXACTLY) {
+                    syncWithStorage(projectId)
+                }
+
                 update(projectId)
-                finishSyncWithStorage(projectId)
             }
         }
     }
@@ -89,12 +95,13 @@ class FormsDataService(
                 val formDownloader =
                     formDownloader(projectDependencyModule, clock)
 
-                results.putAll(ServerFormUseCases.downloadForms(
-                    forms,
-                    formDownloader,
-                    progressReporter,
-                    isCancelled
-                ))
+                results.putAll(
+                    formDownloader.downloadAndProcessForms(
+                        forms,
+                        progressReporter,
+                        isCancelled
+                    )
+                )
             }
         }
         return results
@@ -120,9 +127,8 @@ class FormsDataService(
                     val updatedForms = serverForms.filter { it.isUpdated() }
                     if (updatedForms.isNotEmpty()) {
                         if (projectDependencies.generalSettings.getBoolean(ProjectKeys.KEY_AUTOMATIC_UPDATE)) {
-                            val results = ServerFormUseCases.downloadForms(
-                                updatedForms,
-                                formDownloader
+                            val results = formDownloader.downloadAndProcessForms(
+                                updatedForms
                             )
 
                             notifier.onUpdatesDownloaded(results, projectId)
@@ -153,20 +159,44 @@ class FormsDataService(
         return projectDependencies.formsLock.withLock { acquiredLock ->
             if (acquiredLock) {
                 startSync(projectId)
-                syncWithStorage(projectId)
-
-                val formDownloader = formDownloader(projectDependencies, clock)
-
-                val serverFormsSynchronizer = ServerFormsSynchronizer(
-                    { repository, source -> ServerFormUseCases.fetchFormDetails(repository, source) },
-                    projectDependencies.formsRepository,
-                    projectDependencies.instancesRepository,
-                    formDownloader,
-                    projectDependencies.formSource
-                )
-
                 val exception = try {
-                    serverFormsSynchronizer.synchronize()
+                    val formsRepository = projectDependencies.formsRepository
+                    val instancesRepository = projectDependencies.instancesRepository
+                    val formList = ServerFormUseCases.fetchFormDetails(
+                        formsRepository,
+                        projectDependencies.formSource
+                    )
+
+                    val formsOnDevice: List<Form> = formsRepository.getAll()
+                    val formsToDelete = formsOnDevice
+                        .filterNot { deviceForm -> formList.any { it.formId == deviceForm.formId } }
+                    val formsToDownload = formList
+                        .filter { it.type != ServerFormDetails.Type.OnDevice }
+
+                    formsToDelete
+                        .forEach {
+                            LocalFormUseCases.deleteForm(
+                                formsRepository,
+                                instancesRepository,
+                                it.dbId
+                            )
+                        }
+
+                    val formDownloader = formDownloader(projectDependencies, clock)
+                    val downloadResults = formDownloader.downloadForms(formsToDownload, null, null)
+                    if (downloadResults.any { it is Result.Error }) {
+                        throw FormSourceException.FetchError()
+                    }
+
+                    val processResults =
+                        downloadResults.filterIsInstance<Result.Success<FormDownload, FormDownloadException>>()
+                            .map {
+                                formDownloader.processForm(it.value)
+                            }
+                    if (processResults.any { it is Result.Error }) {
+                        throw FormSourceException.FetchError()
+                    }
+
                     if (notify) {
                         notifier.onSync(null, projectId)
                     }
@@ -187,6 +217,107 @@ class FormsDataService(
                 exception == null
             } else {
                 false
+            }
+        }
+    }
+
+    fun downloadFormList(projectId: String, isStopped: () -> Boolean): DownloadFormListResult {
+        val projectDependencies = projectDependencyModuleFactory.create(projectId)
+        val formProcessingQueue = projectDependencies.formProcessingQueue
+        return formProcessingQueue.set {
+            if (hasLock) {
+                syncing.set(projectId, true)
+
+                val result = try {
+                    val formsRepository = projectDependencies.formsRepository
+                    val instancesRepository = projectDependencies.instancesRepository
+                    val formList = ServerFormUseCases.fetchFormDetails(
+                        formsRepository,
+                        projectDependencies.formSource
+                    )
+
+                    val formsOnDevice: List<Form> = formsRepository.getAll()
+                    val formsToDelete = formsOnDevice
+                        .filterNot { deviceForm -> formList.any { it.formId == deviceForm.formId } }
+                    val formsToDownload = formList
+                        .filter { it.type != ServerFormDetails.Type.OnDevice }
+
+                    formsToDelete
+                        .forEach {
+                            LocalFormUseCases.deleteForm(
+                                formsRepository,
+                                instancesRepository,
+                                it.dbId
+                            )
+                        }
+
+                    val formDownloader = formDownloader(projectDependencies, clock)
+                    val downloadResults = formDownloader.downloadForms(formsToDownload, null, null)
+
+                    val successes =
+                        downloadResults.filterIsInstance<Result.Success<FormDownload, FormDownloadException>>()
+                    val errors =
+                        downloadResults.filterIsInstance<Result.Error<FormDownload, FormDownloadException>>()
+
+                    if (errors.isNotEmpty()) {
+                        DownloadFormListResult.ERROR
+                    } else {
+                        replace(successes.map { it.value })
+                        DownloadFormListResult.SUCCESS
+                    }
+                } catch (e: FormSourceException) {
+                    replace(emptyList())
+
+                    if (isStopped()) {
+                        DownloadFormListResult.STOPPED
+                    } else {
+                        DownloadFormListResult.ERROR
+                    }
+                }
+
+                syncing.set(projectId, false)
+                result
+            } else {
+                DownloadFormListResult.BLOCKED
+            }
+        }
+    }
+
+    fun processFormList(projectId: String, downloadFormListResult: DownloadFormListResult) {
+        val projectDependencies = projectDependencyModuleFactory.create(projectId)
+        projectDependencies.formsLock.withLock { acquiredLock ->
+            if (acquiredLock) {
+                startSync(projectId)
+
+                val formProcessingQueue =
+                    projectDependencyModuleFactory.create(projectId).formProcessingQueue
+
+                var errorProcessing = false
+                formProcessingQueue.consume { formDownloads ->
+                    val formDownloader = formDownloader(projectDependencies, clock)
+                    formDownloads.forEach {
+                        formDownloader.processForm(it).onError { errorProcessing = true }
+                    }
+
+                    update(projectId)
+                }
+
+                when {
+                    downloadFormListResult == DownloadFormListResult.ERROR || errorProcessing -> {
+                        notifier.onSync(FormSourceException.FetchError(), projectId)
+                        finishSyncWithServer(projectId, FormSourceException.FetchError())
+                    }
+
+                    downloadFormListResult == DownloadFormListResult.STOPPED -> {
+                        notifier.onSyncStopped(projectId)
+                        finishSyncWithServer(projectId, null)
+                    }
+
+                    downloadFormListResult == DownloadFormListResult.SUCCESS || downloadFormListResult == DownloadFormListResult.BLOCKED -> {
+                        notifier.onSync(null, projectId)
+                        finishSyncWithServer(projectId, null)
+                    }
+                }
             }
         }
     }
@@ -224,6 +355,13 @@ class FormsDataService(
     private fun finishSyncWithStorage(projectId: String) {
         syncing.set(projectId, false)
     }
+
+    enum class DownloadFormListResult {
+        SUCCESS,
+        ERROR,
+        STOPPED,
+        BLOCKED
+    }
 }
 
 private fun formDownloader(
@@ -233,7 +371,7 @@ private fun formDownloader(
     return ServerFormDownloader(
         projectDependencyModule.formSource,
         projectDependencyModule.formsRepository,
-        File(projectDependencyModule.cacheDir),
+        TempFiles.createTempDir(),
         projectDependencyModule.formsDir,
         FormMetadataParser,
         clock,
