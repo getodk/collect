@@ -61,7 +61,7 @@ public class MainMenuPage extends Page<MainMenuPage> {
 
     public ErrorDialog startBlankFormWithError(String formName, boolean isFatal) {
         goToBlankForm(formName);
-        return new ErrorDialog().assertOnPage(isFatal);
+        return new ErrorDialog(isFatal).assertOnPage();
     }
 
     public OkDialog startBlankFormWithDialog(String formName) {

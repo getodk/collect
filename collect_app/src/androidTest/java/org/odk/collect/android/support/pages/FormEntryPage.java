@@ -151,11 +151,6 @@ public class FormEntryPage extends Page<FormEntryPage> {
         return WaitFor.waitFor(() -> new FormEndPage(formName).assertOnPage());
     }
 
-    public ErrorDialog swipeToNextQuestionWithError(boolean isFatal) {
-        flingLeft();
-        return new ErrorDialog().assertOnPage(isFatal);
-    }
-
     public FormEntryPage swipeToNextQuestionWithConstraintViolation(int constraintText) {
         flingLeft();
         assertText(constraintText);
@@ -287,14 +282,13 @@ public class FormEntryPage extends Page<FormEntryPage> {
     }
 
     public FormEntryPage removeResponse() {
-        onView(withText(org.odk.collect.strings.R.string.clear_answer)).perform(click());
+        clickOnTextInPopup(org.odk.collect.strings.R.string.clear_answer);
         return clickOnTextInDialog(org.odk.collect.strings.R.string.discard_answer, this);
     }
 
-    public ErrorDialog removeResponseWithError(boolean isFatal) {
-        onView(withText(org.odk.collect.strings.R.string.clear_answer)).perform(click());
-        clickOnTextInDialog(org.odk.collect.strings.R.string.discard_answer);
-        return new ErrorDialog().assertOnPage(isFatal);
+    public OkDialog removeResponseWithError(boolean isFatal) {
+        clickOnTextInPopup(org.odk.collect.strings.R.string.clear_answer);
+        return clickOnTextInDialog(org.odk.collect.strings.R.string.discard_answer, new ErrorDialog(isFatal));
     }
 
     public AddNewRepeatDialog swipeToNextQuestionWithRepeatGroup(String repeatName) {
