@@ -1,5 +1,6 @@
 package org.odk.collect.android.widgets.geo
 
+import androidx.activity.ComponentDialog
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -62,6 +63,7 @@ class GeoPointMapDialogFragment(
 
         val draggable = Appearances.hasAppearance(prompt, Appearances.PLACEMENT_MAP)
         return GeoPointMapFragment(
+            { (requireDialog() as ComponentDialog).onBackPressedDispatcher },
             inputPoint,
             draggable,
             prompt.isReadOnly,

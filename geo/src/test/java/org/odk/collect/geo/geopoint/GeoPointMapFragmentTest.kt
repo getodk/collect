@@ -1,6 +1,7 @@
 package org.odk.collect.geo.geopoint
 
 import android.app.Application
+import androidx.activity.OnBackPressedDispatcher
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
@@ -67,14 +68,14 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `displays please wait message when location not set`() {
-        launcherRule.launchInContainer { GeoPointMapFragment() }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }) }
 
         EspressoAssertions.assertVisible(withText(string.please_wait_long))
     }
 
     @Test
     fun `displays status message when location set`() {
-        launcherRule.launchInContainer { GeoPointMapFragment() }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }) }
 
         locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
         EspressoAssertions.assertVisible(withText("Accuracy: 4 m"))
@@ -82,7 +83,9 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `returns point from first location fix when not draggable`() {
-        val scenario = launcherRule.launchInContainer { GeoPointMapFragment(draggable = false) }
+        val scenario = launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = false)
+        }
 
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPointMapFragment.REQUEST_GEOPOINT, resultListener)
@@ -102,7 +105,9 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `does not return point from first location fix when draggable`() {
-        val scenario = launcherRule.launchInContainer { GeoPointMapFragment(draggable = true) }
+        val scenario = launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = true)
+        }
 
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPointMapFragment.REQUEST_GEOPOINT, resultListener)
@@ -117,7 +122,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `shows marker at first location fix when not draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = false) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = false) }
 
         val firstLocation = Location(1.0, 2.0, 3.0, 4.0f)
         locationTracker.currentLocation = firstLocation
@@ -130,7 +135,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `does not show marker at first location fix when draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = true) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = true) }
 
         locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
 
@@ -140,7 +145,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `zooms to first location fix`() {
-        launcherRule.launchInContainer { GeoPointMapFragment() }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }) }
 
         val location = Location(1.0, 2.0, 3.0, 4.0f)
         locationTracker.currentLocation = location
@@ -150,7 +155,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `long pressing places marker when draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = true) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = true) }
 
         val point = MapPoint(5.0, 6.0)
         map.longPress(point)
@@ -162,7 +167,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `long pressing does not place marker when not draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = false) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = false) }
 
         map.longPress(MapPoint(5.0, 6.0))
 
@@ -172,7 +177,9 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `long pressing does not place marker when read only`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = true, readOnly = true) }
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = true, readOnly = true)
+        }
 
         map.longPress(MapPoint(5.0, 6.0))
 
@@ -183,7 +190,9 @@ class GeoPointMapFragmentTest {
     @Test
     fun `long pressing does not move input point`() {
         val inputPoint = MapPoint(1.0, 2.0)
-        launcherRule.launchInContainer { GeoPointMapFragment(inputPoint, draggable = true) }
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, inputPoint, draggable = true)
+        }
 
         map.longPress(MapPoint(5.0, 6.0))
 
@@ -194,7 +203,9 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `long pressing places marker after input point cleared`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(1.0, 2.0), draggable = true) }
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, MapPoint(1.0, 2.0), draggable = true)
+        }
 
         EspressoInteractions.clickOn(withContentDescription(string.clear))
         val point = MapPoint(5.0, 6.0)
@@ -207,7 +218,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `clicking add marker moves marker to the current location and centers on it`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = false) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = false) }
 
         locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
         val secondLocation = Location(5.0, 6.0, 7.0, 8.0f)
@@ -224,7 +235,9 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `can drag marker after adding one when draggable`() {
-        val scenario = launcherRule.launchInContainer { GeoPointMapFragment(draggable = true) }
+        val scenario = launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = true)
+        }
 
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPointMapFragment.REQUEST_GEOPOINT, resultListener)
@@ -249,7 +262,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `does not allow dragging marker when not draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = false) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = false) }
 
         val location = Location(1.0, 2.0, 3.0, 4.0f)
         locationTracker.currentLocation = location
@@ -263,7 +276,7 @@ class GeoPointMapFragmentTest {
     @Test
     fun `shows marker and centers on it when input point provided`() {
         val inputPoint = MapPoint(1.0, 2.0)
-        launcherRule.launchInContainer { GeoPointMapFragment(inputPoint) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, inputPoint) }
 
         val markers = map.getMarkers()
         assertThat(markers.size, equalTo(1))
@@ -276,7 +289,9 @@ class GeoPointMapFragmentTest {
     @Test
     fun `does not allow editing input point`() {
         val inputPoint = MapPoint(1.0, 2.0)
-        launcherRule.launchInContainer { GeoPointMapFragment(inputPoint, draggable = true) }
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, inputPoint, draggable = true)
+        }
 
         map.dragMarker(getPointMarkers().single(), MapPoint(5.0, 6.0))
 
@@ -291,7 +306,9 @@ class GeoPointMapFragmentTest {
         overrideDependencies(notReadyMap)
 
         val inputPoint = MapPoint(1.0, 2.0)
-        val scenario = launcherRule.launchInContainer { GeoPointMapFragment(inputPoint, draggable = true) }
+        val scenario = launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, inputPoint, draggable = true)
+        }
         scenario.recreate()
         notReadyMap.ready()
 
@@ -304,7 +321,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `does not show accuracy status when there is an input point`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(0.0, 0.0)) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, MapPoint(0.0, 0.0)) }
 
         locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
         EspressoAssertions.assertNotVisible(withText("Accuracy: 4 m"))
@@ -315,12 +332,12 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `passing retain mock accuracy extra updates location tracker`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(retainMockAccuracy = true) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, retainMockAccuracy = true) }
 
         assertThat(locationTracker.retainMockAccuracy, equalTo(true))
 
         launcherRule.launchInContainer {
-            GeoPointMapFragment(null, false, false, false)
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, null, false, false, false)
         }
 
         assertThat(locationTracker.retainMockAccuracy, equalTo(false))
@@ -329,7 +346,7 @@ class GeoPointMapFragmentTest {
     @Test
     fun `recreating the fragment with the layers dialog displayed does not crash the app`() {
         val scenario =
-            launcherRule.launchInContainer { GeoPointMapFragment() }
+            launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }) }
 
         onView(withId(R.id.layer_menu)).perform(click())
 
@@ -338,7 +355,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `clicking zoom zooms to the current location`() {
-        launcherRule.launchInContainer { GeoPointMapFragment() }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }) }
 
         locationTracker.currentLocation = Location(5.0, 5.0)
         locationTracker.currentLocation = Location(6.0, 6.0)
@@ -349,7 +366,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `shows current location`() {
-        launcherRule.launchInContainer { GeoPointMapFragment() }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }) }
 
         val firstLocation = Location(2.0, 2.0, accuracy = 5.2f)
         locationTracker.currentLocation = firstLocation
@@ -363,7 +380,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `clicking clear clears marker`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = false) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = false) }
 
         val location = Location(2.0, 2.0, accuracy = 5.2f)
         locationTracker.currentLocation = location
@@ -376,7 +393,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `does not place point at location fix after clear when not draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = false) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = false) }
 
         locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
         EspressoInteractions.clickOn(withContentDescription(string.clear))
@@ -388,7 +405,9 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `clicking clear when input point provided keeps marker cleared after recreation`() {
-        val scenario = launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(0.0, 0.0)) }
+        val scenario = launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, MapPoint(0.0, 0.0))
+        }
 
         val location = Location(2.0, 2.0, accuracy = 5.2f)
         locationTracker.currentLocation = location
@@ -403,7 +422,9 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `does not enable place marker button at location fix when input point provided and draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(1.0, 2.0), draggable = true) }
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, MapPoint(1.0, 2.0), draggable = true)
+        }
 
         locationTracker.currentLocation = Location(5.0, 6.0, 7.0, 8.0f)
         EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
@@ -411,7 +432,9 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `does not enable place marker button at location fix when input point provided and not draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(1.0, 2.0), draggable = false) }
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, MapPoint(1.0, 2.0), draggable = false)
+        }
 
         locationTracker.currentLocation = Location(5.0, 6.0, 7.0, 8.0f)
         EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
@@ -419,7 +442,9 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `enables place marker button when input point marker cleared and draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(1.0, 2.0), draggable = true) }
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, MapPoint(1.0, 2.0), draggable = true)
+        }
 
         EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
         EspressoInteractions.clickOn(withContentDescription(string.clear))
@@ -428,7 +453,9 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `enables place marker button when input point marker cleared and not draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(MapPoint(1.0, 2.0), draggable = false) }
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, MapPoint(1.0, 2.0), draggable = false)
+        }
 
         EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
         EspressoInteractions.clickOn(withContentDescription(string.clear))
@@ -437,7 +464,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `enables place marker button at first location fix when draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = true) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = true) }
 
         EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
         locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
@@ -446,7 +473,7 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `enables place marker button at first location fix when not draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = false) }
+        launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = false) }
 
         EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
         locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
@@ -455,7 +482,9 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `does not enable place marker button at location fix when read only and draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = true, readOnly = true) }
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = true, readOnly = true)
+        }
 
         locationTracker.currentLocation = Location(5.0, 6.0, 7.0, 8.0f)
         EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
@@ -463,7 +492,9 @@ class GeoPointMapFragmentTest {
 
     @Test
     fun `does not enable place marker button at location fix when read only and not draggable`() {
-        launcherRule.launchInContainer { GeoPointMapFragment(draggable = false, readOnly = true) }
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, draggable = false, readOnly = true)
+        }
 
         locationTracker.currentLocation = Location(5.0, 6.0, 7.0, 8.0f)
         EspressoAssertions.assertDisabled(withContentDescription(string.record_geopoint))
@@ -479,7 +510,9 @@ class GeoPointMapFragmentTest {
             )
         )
 
-        launcherRule.launchInContainer { GeoPointMapFragment(mappableData = mappableData) }
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, mappableData = mappableData)
+        }
         assertThat(map, showsMappableData(mappableData, background = true, clickable = false))
     }
 
@@ -488,7 +521,9 @@ class GeoPointMapFragmentTest {
         val mappableData = FakeMappableData(emptyList())
         mappableData.isLoading = false
 
-        launcherRule.launchInContainer { GeoPointMapFragment(mappableData = mappableData) }
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ OnBackPressedDispatcher() }, mappableData = mappableData)
+        }
             .onFragment {
                 val dialogClass = MaterialProgressDialogFragment::class.java
                 assertThat(
@@ -513,7 +548,7 @@ class GeoPointMapFragmentTest {
     @Test
     fun `recreating retains center when there is a point`() {
         val inputPoint = MapPoint(-1.0, -1.0)
-        val scenario = launcherRule.launchInContainer { GeoPointMapFragment(inputPoint) }
+        val scenario = launcherRule.launchInContainer { GeoPointMapFragment({ OnBackPressedDispatcher() }, inputPoint) }
 
         val center = MapPoint(5.0, 5.0)
         map.setCenter(center)
