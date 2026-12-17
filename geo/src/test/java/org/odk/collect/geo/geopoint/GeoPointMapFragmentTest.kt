@@ -5,6 +5,7 @@ import androidx.activity.OnBackPressedDispatcher
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
@@ -554,6 +555,156 @@ class GeoPointMapFragmentTest {
         map.setCenter(center)
         scenario.recreate()
         assertThat(map.getCenter(), equalTo(center))
+    }
+
+    @Test
+    fun `pressing back sets cancelled result when there is no point`() {
+        val onBackPressedDispatcher = OnBackPressedDispatcher()
+        val scenario = launcherRule.launchInContainer {
+            GeoPointMapFragment({ onBackPressedDispatcher })
+        }
+
+        val resultListener = FragmentResultRecorder()
+        scenario.setFragmentResultListener(GeoPointMapFragment.REQUEST_GEOPOINT, resultListener)
+
+        onBackPressedDispatcher.onBackPressed()
+        val result = resultListener.getAll().last()
+        assertThat(result.first, equalTo(GeoPointMapFragment.REQUEST_GEOPOINT))
+        assertThat(result.second.isEmpty, equalTo(true))
+    }
+
+    @Test
+    fun `pressing back sets cancelled result when input point has not been modified`() {
+        val onBackPressedDispatcher = OnBackPressedDispatcher()
+        val scenario = launcherRule.launchInContainer {
+            GeoPointMapFragment({ onBackPressedDispatcher }, MapPoint(1.0, 2.0))
+        }
+
+        val resultListener = FragmentResultRecorder()
+        scenario.setFragmentResultListener(GeoPointMapFragment.REQUEST_GEOPOINT, resultListener)
+
+        onBackPressedDispatcher.onBackPressed()
+        val result = resultListener.getAll().last()
+        assertThat(result.first, equalTo(GeoPointMapFragment.REQUEST_GEOPOINT))
+        assertThat(result.second.isEmpty, equalTo(true))
+    }
+
+    @Test
+    fun `pressing back sets cancelled result when point was placed at first location fix`() {
+        val onBackPressedDispatcher = OnBackPressedDispatcher()
+        val scenario = launcherRule.launchInContainer {
+            GeoPointMapFragment({ onBackPressedDispatcher }, draggable = false)
+        }
+
+        val resultListener = FragmentResultRecorder()
+        scenario.setFragmentResultListener(GeoPointMapFragment.REQUEST_GEOPOINT, resultListener)
+
+        locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
+
+        onBackPressedDispatcher.onBackPressed()
+        val result = resultListener.getAll().last()
+        assertThat(result.first, equalTo(GeoPointMapFragment.REQUEST_GEOPOINT))
+        assertThat(result.second.isEmpty, equalTo(true))
+    }
+
+    @Test
+    fun `pressing back sets cancelled result when placed point was cleared and there was no input point`() {
+        val onBackPressedDispatcher = OnBackPressedDispatcher()
+        val scenario = launcherRule.launchInContainer {
+            GeoPointMapFragment({ onBackPressedDispatcher }, draggable = true)
+        }
+
+        val resultListener = FragmentResultRecorder()
+        scenario.setFragmentResultListener(GeoPointMapFragment.REQUEST_GEOPOINT, resultListener)
+
+        map.longPress(MapPoint(5.0, 6.0))
+        EspressoInteractions.clickOn(withContentDescription(string.clear))
+
+        onBackPressedDispatcher.onBackPressed()
+        val result = resultListener.getAll().last()
+        assertThat(result.first, equalTo(GeoPointMapFragment.REQUEST_GEOPOINT))
+        assertThat(result.second.isEmpty, equalTo(true))
+    }
+
+    @Test
+    fun `pressing back and clicking cancel sets no result when input point was cleared`() {
+        val onBackPressedDispatcher = OnBackPressedDispatcher()
+        val scenario = launcherRule.launchInContainer {
+            GeoPointMapFragment({ onBackPressedDispatcher }, MapPoint(1.0, 2.0))
+        }
+
+        val resultListener = FragmentResultRecorder()
+        scenario.setFragmentResultListener(GeoPointMapFragment.REQUEST_GEOPOINT, resultListener)
+
+        EspressoInteractions.clickOn(withContentDescription(string.clear))
+
+        onBackPressedDispatcher.onBackPressed()
+        EspressoInteractions.clickOn(withText(string.cancel), root = isDialog())
+
+        assertThat(resultListener.getAll().isEmpty(), equalTo(true))
+    }
+
+    @Test
+    fun `pressing back and clicking discard sets cancelled result when input point was cleared`() {
+        val onBackPressedDispatcher = OnBackPressedDispatcher()
+        val scenario = launcherRule.launchInContainer {
+            GeoPointMapFragment({ onBackPressedDispatcher }, MapPoint(1.0, 2.0))
+        }
+
+        val resultListener = FragmentResultRecorder()
+        scenario.setFragmentResultListener(GeoPointMapFragment.REQUEST_GEOPOINT, resultListener)
+
+        EspressoInteractions.clickOn(withContentDescription(string.clear))
+
+        onBackPressedDispatcher.onBackPressed()
+        EspressoInteractions.clickOn(withText(string.discard), root = isDialog())
+
+        val result = resultListener.getAll().last()
+        assertThat(result.first, equalTo(GeoPointMapFragment.REQUEST_GEOPOINT))
+        assertThat(result.second.isEmpty, equalTo(true))
+    }
+
+    @Test
+    fun `pressing back shows discard dialog when input point was replaced`() {
+        val onBackPressedDispatcher = OnBackPressedDispatcher()
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ onBackPressedDispatcher }, MapPoint(1.0, 2.0))
+        }
+
+        EspressoInteractions.clickOn(withContentDescription(string.clear))
+        map.longPress(MapPoint(5.0, 6.0))
+
+        onBackPressedDispatcher.onBackPressed()
+        EspressoAssertions.assertVisible(withText(string.geo_exit_warning), root = isDialog())
+    }
+
+    @Test
+    fun `pressing back shows discard dialog when point placed at first location fix was replaced`() {
+        val onBackPressedDispatcher = OnBackPressedDispatcher()
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ onBackPressedDispatcher }, draggable = false)
+        }
+
+        locationTracker.currentLocation = Location(1.0, 2.0, 3.0, 4.0f)
+        locationTracker.currentLocation = Location(5.0, 6.0, 7.0, 8.0f)
+        EspressoInteractions.clickOn(withContentDescription(string.record_geopoint))
+
+        onBackPressedDispatcher.onBackPressed()
+        EspressoAssertions.assertVisible(withText(string.geo_exit_warning), root = isDialog())
+    }
+
+    @Test
+    fun `pressing back shows discard dialog when point was dragged`() {
+        val onBackPressedDispatcher = OnBackPressedDispatcher()
+        launcherRule.launchInContainer {
+            GeoPointMapFragment({ onBackPressedDispatcher }, draggable = true)
+        }
+
+        map.longPress(MapPoint(5.0, 6.0))
+        map.dragMarker(getPointMarkers().single(), MapPoint(7.0, 8.0))
+
+        onBackPressedDispatcher.onBackPressed()
+        EspressoAssertions.assertVisible(withText(string.geo_exit_warning), root = isDialog())
     }
 
     private fun getPointMarkers(): List<MarkerDescription> {

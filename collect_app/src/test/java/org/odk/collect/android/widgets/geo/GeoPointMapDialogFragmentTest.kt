@@ -1,5 +1,6 @@
 package org.odk.collect.android.widgets.geo
 
+import androidx.activity.ComponentDialog
 import androidx.core.os.bundleOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -137,6 +138,22 @@ class GeoPointMapDialogFragmentTest {
             bundleOf(ARG_FORM_INDEX to prompt.index)
         ) {
             assertThat(it.readOnly, equalTo(true))
+        }
+    }
+
+    @Test
+    fun `configures GeoPointMapFragment with dialog's back pressed dispatcher`() {
+        launcherRule.launch(
+            GeoPointMapDialogFragment::class.java,
+            bundleOf(ARG_FORM_INDEX to prompt.index)
+        ).onFragment {
+            val fragment = it.childFragmentManager.fragments[0] as GeoPointMapFragment
+            val dialogBackPressedDispatcher =
+                (it.requireDialog() as ComponentDialog).onBackPressedDispatcher
+            assertThat(
+                fragment.onBackPressedDispatcher(),
+                equalTo(dialogBackPressedDispatcher)
+            )
         }
     }
 
