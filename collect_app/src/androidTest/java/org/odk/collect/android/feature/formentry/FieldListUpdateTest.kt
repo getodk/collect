@@ -16,7 +16,6 @@ import org.odk.collect.android.R
 import org.odk.collect.android.storage.StoragePathProvider
 import org.odk.collect.android.support.pages.FormEntryPage
 import org.odk.collect.android.support.pages.ProjectSettingsPage
-import org.odk.collect.android.support.rules.EnableQuestionWidgetLongPressRule
 import org.odk.collect.android.support.rules.FormEntryActivityTestRule
 import org.odk.collect.android.support.rules.TestRuleChain.chain
 import org.odk.collect.androidtest.RecordedIntentsRule
@@ -29,9 +28,8 @@ class FieldListUpdateTest {
     private var rule: FormEntryActivityTestRule = FormEntryActivityTestRule()
 
     @get:Rule
-    var copyFormChain: RuleChain = chain()
+    var copyFormChain: RuleChain = chain(longPressMenuEnabled = true)
         .around(RecordedIntentsRule())
-        .around(EnableQuestionWidgetLongPressRule())
         .around(rule)
 
     @Test

@@ -4,8 +4,8 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.RuleChain;
 import org.odk.collect.android.R;
+import org.odk.collect.android.support.TestDependencies;
 import org.odk.collect.android.support.rules.BlankFormTestRule;
-import org.odk.collect.android.support.rules.EnableQuestionWidgetLongPressRule;
 import org.odk.collect.android.support.rules.TestRuleChain;
 
 public class ContextMenuTest {
@@ -14,8 +14,7 @@ public class ContextMenuTest {
     public BlankFormTestRule activityTestRule = new BlankFormTestRule(STRING_WIDGETS_TEST_FORM, "fl");
 
     @Rule
-    public RuleChain copyFormChain = TestRuleChain.chain()
-            .around(new EnableQuestionWidgetLongPressRule())
+    public RuleChain copyFormChain = TestRuleChain.chain(new TestDependencies(), true)
             .around(activityTestRule);
 
     @Test

@@ -4,7 +4,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.odk.collect.android.support.rules.BlankFormTestRule
-import org.odk.collect.android.support.rules.EnableQuestionWidgetLongPressRule
 import org.odk.collect.android.support.rules.TestRuleChain
 import org.odk.collect.strings.R
 
@@ -13,8 +12,7 @@ class NotRemovableAnswerContextMenuTest {
     private val rule = BlankFormTestRule("url-question-in-repeat.xml", "Url question in repeat")
 
     @get:Rule
-    val ruleChain: RuleChain = TestRuleChain.chain()
-        .around(EnableQuestionWidgetLongPressRule())
+    val ruleChain: RuleChain = TestRuleChain.chain(longPressMenuEnabled = true)
         .around(rule)
 
     @Test
