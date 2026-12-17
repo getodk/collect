@@ -10,13 +10,11 @@ import org.odk.collect.maps.markers.MarkerDescription
 import org.odk.collect.maps.markers.MarkerIconDescription
 import org.odk.collect.maps.traces.LineDescription
 import org.odk.collect.maps.traces.PolygonDescription
-import org.odk.collect.maps.traces.TraceDescription
 
 class FakeClickableMapFragment : Fragment(), MapFragment {
 
     private var idCounter = 1
     private val markers = mutableMapOf<Int, MarkerDescription>()
-    private val polys = mutableMapOf<Int, TraceDescription>()
     private var featureClickListener: MapFragment.FeatureListener? = null
 
     override fun init(
@@ -66,20 +64,16 @@ class FakeClickableMapFragment : Fragment(), MapFragment {
     }
 
     override fun addPolyLine(lineDescription: LineDescription): Int {
-        return idCounter++.also { id -> polys[id] = lineDescription }
+        return -1
     }
 
-    override fun updatePolyLine(featureId: Int, lineDescription: LineDescription) {
-        polys[featureId] = lineDescription
-    }
+    override fun updatePolyLine(featureId: Int, lineDescription: LineDescription) {}
 
     override fun addPolygon(polygonDescription: PolygonDescription): Int {
-        return idCounter++.also { id -> polys[id] = polygonDescription }
+        return -1
     }
 
-    override fun updatePolygon(featureId: Int, polygonDescription: PolygonDescription) {
-        polys[featureId] = polygonDescription
-    }
+    override fun updatePolygon(featureId: Int, polygonDescription: PolygonDescription) {}
     override fun addCircle(circleDescription: CircleDescription): Int {
         return -1
     }
@@ -96,12 +90,10 @@ class FakeClickableMapFragment : Fragment(), MapFragment {
 
     override fun clearFeatures() {
         markers.clear()
-        polys.clear()
     }
 
     override fun clearFeatures(ids: List<Int>) {
         markers.keys.removeAll(ids.toSet())
-        polys.keys.removeAll(ids.toSet())
     }
 
     override fun setClickListener(listener: MapFragment.PointListener?) {}
@@ -116,16 +108,6 @@ class FakeClickableMapFragment : Fragment(), MapFragment {
 
     override fun hasCenter(): Boolean {
         return false
-    }
-
-    fun hasMarkerAt(latitude: Double, longitude: Double): Boolean {
-        return markers.values.any {
-            it.point.latitude == latitude && it.point.longitude == longitude
-        }
-    }
-
-    fun getPolyPoints(): List<MapPoint> {
-        return polys.values.flatMap { it.points }
     }
 
     fun clickOnFeatureAt(latitude: Double, longitude: Double) {

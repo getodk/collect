@@ -348,7 +348,7 @@ abstract class Page<T : Page<T>> {
     }
 
     fun checkIsIdDisplayed(id: Int): T {
-        waitFor { onView(withId(id)).check(matches(isDisplayed())) }
+        onView(withId(id)).check(matches(isDisplayed()))
         return this as T
     }
 
