@@ -48,7 +48,5 @@ class GeoPolyWidget @JvmOverloads constructor(
 
     override fun getAnswer(): IAnswerData? = formEntryPrompt.answerValue
 
-    override fun clearAnswer() = Unit
-
     override fun setOnLongClickListener(l: OnLongClickListener?) = Unit
 }

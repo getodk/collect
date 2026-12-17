@@ -67,12 +67,6 @@ public class DrawWidget extends BaseImageWidget {
     }
 
     @Override
-    public void clearAnswer() {
-        super.clearAnswer();
-        binding.drawButton.setText(getContext().getString(org.odk.collect.strings.R.string.draw_image));
-    }
-
-    @Override
     public void setOnLongClickListener(OnLongClickListener l) {
         binding.drawButton.setOnLongClickListener(l);
         super.setOnLongClickListener(l);

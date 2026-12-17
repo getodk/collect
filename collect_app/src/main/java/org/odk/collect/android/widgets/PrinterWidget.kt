@@ -1,10 +1,8 @@
 package org.odk.collect.android.widgets
 
-import android.app.Activity
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import org.javarosa.core.model.data.IAnswerData
 import org.javarosa.form.api.FormEntryPrompt
 import org.odk.collect.android.R
@@ -39,9 +37,7 @@ class PrinterWidget(
 
     override fun getAnswer(): IAnswerData? = formEntryPrompt.answerValue
 
-    override fun clearAnswer() = Unit
-
-    override fun registerToClearAnswerOnLongPress(activity: Activity?, viewGroup: ViewGroup?) = Unit
+    override fun canRemoveAnswer() = false
 
     private fun print() {
         formEntryPrompt.answerText?.let {

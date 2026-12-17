@@ -20,7 +20,8 @@ import java.io.IOException
 
 private class ResetStateStatement(
     private val base: Statement,
-    private val appDependencyModule: AppDependencyModule? = null
+    private val appDependencyModule: AppDependencyModule? = null,
+    private val longPressMenuEnabled: Boolean = false
 ) : Statement() {
 
     override fun evaluate() {
@@ -37,7 +38,7 @@ private class ResetStateStatement(
     private fun setTestState() {
         MultiClickGuard.test = true
         DecoratedBarcodeView.test = true
-        QuestionWidget.longPressMenuEnabled = false
+        QuestionWidget.longPressMenuEnabled = longPressMenuEnabled
         ToastUtils.alertStore.enabled = true
         SnackbarUtils.alertStore.enabled = true
         BottomSheetBehavior.DRAGGING_ENABLED = false
@@ -65,9 +66,10 @@ private class ResetStateStatement(
 }
 
 class ResetStateRule @JvmOverloads constructor(
-    private val appDependencyModule: AppDependencyModule? = null
+    private val appDependencyModule: AppDependencyModule? = null,
+    private val longPressMenuEnabled: Boolean = false
 ) : TestRule {
 
     override fun apply(base: Statement, description: Description): Statement =
-        ResetStateStatement(base, appDependencyModule)
+        ResetStateStatement(base, appDependencyModule, longPressMenuEnabled)
 }

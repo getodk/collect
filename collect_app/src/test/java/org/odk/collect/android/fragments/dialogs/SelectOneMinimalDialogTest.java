@@ -1,10 +1,13 @@
 package org.odk.collect.android.fragments.dialogs;
 
+import android.widget.RadioButton;
+
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.espresso.Espresso;
 
 import org.javarosa.core.model.SelectChoice;
 import org.junit.Test;
+import org.odk.collect.android.adapters.SelectOneListAdapter;
 import org.odk.collect.android.utilities.MediaUtils;
 import org.odk.collect.testshared.RobolectricHelpers;
 
@@ -29,7 +32,7 @@ public class SelectOneMinimalDialogTest extends SelectMinimalDialogTest {
         Espresso.pressBack();
         verify(listener, times(0)).updateSelectedItems(anyList());
         dialogFragment.show(fragmentManager, "TAG");
-        dialogFragment.adapter.clearAnswer();
+        selectItem(1);
         Espresso.pressBack();
         verify(listener, times(1)).updateSelectedItems(anyList());
     }
@@ -48,8 +51,14 @@ public class SelectOneMinimalDialogTest extends SelectMinimalDialogTest {
         dialogFragment.getToolbar().getChildAt(0).performClick();
         verify(listener, times(0)).updateSelectedItems(anyList());
         dialogFragment.show(fragmentManager, "TAG");
-        dialogFragment.adapter.clearAnswer();
+        selectItem(1);
         dialogFragment.getToolbar().getChildAt(0).performClick();
         verify(listener, times(1)).updateSelectedItems(anyList());
+    }
+
+    private void selectItem(int index) {
+        RadioButton radioButton = new RadioButton(ApplicationProvider.getApplicationContext());
+        radioButton.setTag(index);
+        ((SelectOneListAdapter) dialogFragment.adapter).onCheckedChanged(radioButton, true);
     }
 }

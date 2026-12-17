@@ -289,13 +289,4 @@ public class LikertWidget extends QuestionWidget {
             r.cancelLongPress();
         }
     }
-
-    @Override
-    public void clearAnswer() {
-        if (checkedButton != null) {
-            checkedButton.setChecked(false);
-        }
-        checkedButton = null;
-        widgetValueChanged();
-    }
 }

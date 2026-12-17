@@ -9,7 +9,6 @@ import org.odk.collect.android.support.pages.FormEntryPage
 import org.odk.collect.android.support.pages.MainMenuPage
 import org.odk.collect.android.support.pages.OkDialog
 import org.odk.collect.android.support.rules.CollectTestRule
-import org.odk.collect.android.support.rules.EnableQuestionWidgetLongPressRule
 import org.odk.collect.android.support.rules.TestRuleChain
 
 @RunWith(AndroidJUnit4::class)
@@ -18,8 +17,7 @@ class CatchFormDesignExceptionsTest {
     private val rule = CollectTestRule()
 
     @get:Rule
-    val ruleChain: RuleChain = TestRuleChain.chain()
-        .around(EnableQuestionWidgetLongPressRule())
+    val ruleChain: RuleChain = TestRuleChain.chain(longPressMenuEnabled = true)
         .around(rule)
 
     @Test // https://github.com/getodk/collect/issues/4750
@@ -66,8 +64,9 @@ class CatchFormDesignExceptionsTest {
             .copyForm("validate.xml")
             .startBlankForm("validate")
             .longPressOnQuestion("year")
-            .removeResponse()
-            .swipeToNextQuestionWithError(false)
+            .removeResponseWithError(false)
             .checkIsTextDisplayedOnDialog("The value \"-01-01\" can't be converted to a date.")
+            .clickOK(FormEntryPage("validate"))
+            .assertTextDoesNotExist("2019")
     }
 }

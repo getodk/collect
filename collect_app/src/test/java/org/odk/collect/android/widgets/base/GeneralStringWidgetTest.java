@@ -24,14 +24,6 @@ public abstract class GeneralStringWidgetTest<W extends StringWidget, A extends 
         extends QuestionWidgetTest<W, A> {
 
     @Override
-    public void callingClearShouldRemoveTheExistingAnswer() {
-        super.callingClearShouldRemoveTheExistingAnswer();
-
-        W widget = getSpyWidget();
-        assertEquals(widget.getAnswerText(), "");
-    }
-
-    @Override
     @SuppressWarnings("unchecked")
     public void getAnswerShouldReturnExistingAnswerIfPromptHasExistingAnswer() {
         super.getAnswerShouldReturnExistingAnswerIfPromptHasExistingAnswer();

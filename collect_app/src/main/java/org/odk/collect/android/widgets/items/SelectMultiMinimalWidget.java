@@ -61,12 +61,6 @@ public class SelectMultiMinimalWidget extends SelectMinimalWidget {
     }
 
     @Override
-    public void clearAnswer() {
-        selectedItems = new ArrayList<>();
-        super.clearAnswer();
-    }
-
-    @Override
     public void setData(Object answer) {
         selectedItems = (List<Selection>) answer;
         updateAnswerLabel();

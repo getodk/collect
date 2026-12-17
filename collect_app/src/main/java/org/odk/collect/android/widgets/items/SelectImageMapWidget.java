@@ -108,14 +108,6 @@ public abstract class SelectImageMapWidget extends QuestionWidget {
     }
 
     @Override
-    public void clearAnswer() {
-        selections.clear();
-        binding.imageMap.loadUrl("javascript:clearAreas()");
-        binding.selectedElements.setVisibility(GONE);
-        widgetValueChanged();
-    }
-
-    @Override
     public boolean shouldSuppressFlingGesture() {
         return binding.imageMap.suppressFlingGesture();
     }

@@ -67,12 +67,6 @@ public class SignatureWidget extends BaseImageWidget {
     }
 
     @Override
-    public void clearAnswer() {
-        super.clearAnswer();
-        binding.signButton.setText(getContext().getString(org.odk.collect.strings.R.string.sign_button));
-    }
-
-    @Override
     public void setOnLongClickListener(OnLongClickListener l) {
         binding.signButton.setOnLongClickListener(l);
         super.setOnLongClickListener(l);

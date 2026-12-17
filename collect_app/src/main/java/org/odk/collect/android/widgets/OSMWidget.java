@@ -159,15 +159,6 @@ public class OSMWidget extends QuestionWidget implements WidgetDataReceiver {
     }
 
     @Override
-    public void clearAnswer() {
-        binding.osmFileText.setText(null);
-        binding.osmFileText.setVisibility(GONE);
-        binding.osmFileHeaderText.setVisibility(View.GONE);
-        binding.launchOpenMapKitButton.setText(getContext().getString(org.odk.collect.strings.R.string.capture_osm));
-        widgetValueChanged();
-    }
-
-    @Override
     public void setOnLongClickListener(OnLongClickListener l) {
         binding.osmFileText.setOnLongClickListener(l);
         binding.launchOpenMapKitButton.setOnLongClickListener(l);

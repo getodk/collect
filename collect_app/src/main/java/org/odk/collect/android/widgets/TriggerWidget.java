@@ -57,12 +57,6 @@ public class TriggerWidget extends QuestionWidget {
     }
 
     @Override
-    public void clearAnswer() {
-        triggerButton.setChecked(false);
-        widgetValueChanged();
-    }
-
-    @Override
     public IAnswerData getAnswer() {
         return triggerButton.isChecked() ? new StringData(OK_TEXT) : null;
     }

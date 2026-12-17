@@ -280,7 +280,5 @@ public abstract class AbstractSelectListAdapter extends RecyclerView.Adapter<Abs
         return numColumns;
     }
 
-    public abstract void clearAnswer();
-
     public abstract boolean hasAnswerChanged();
 }

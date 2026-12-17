@@ -159,12 +159,6 @@ public class SelectMultipleListAdapter extends AbstractSelectListAdapter {
     }
 
     @Override
-    public void clearAnswer() {
-        selectedItems.clear();
-        notifyDataSetChanged();
-    }
-
-    @Override
     public List<Selection> getSelectedItems() {
         return selectedItems;
     }

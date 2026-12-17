@@ -57,11 +57,6 @@ class GeoPointWidget(
 
     override fun getAnswer(): IAnswerData? = answer
 
-    override fun clearAnswer() {
-        answer = null
-        widgetValueChanged()
-    }
-
     override fun setData(answer: Any) {
         this.answer = GeoUtils.parseGeometryPoint(answer.toString())?.let { GeoPointData(it) }
         widgetValueChanged()

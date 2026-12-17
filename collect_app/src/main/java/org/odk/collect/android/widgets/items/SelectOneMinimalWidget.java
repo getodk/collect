@@ -62,12 +62,6 @@ public class SelectOneMinimalWidget extends SelectMinimalWidget {
     }
 
     @Override
-    public void clearAnswer() {
-        selectedItem = null;
-        super.clearAnswer();
-    }
-
-    @Override
     public void setData(Object answer) {
         List<Selection> answers = (List<Selection>) answer;
         selectedItem = answers.isEmpty() ? null : answers.get(0);

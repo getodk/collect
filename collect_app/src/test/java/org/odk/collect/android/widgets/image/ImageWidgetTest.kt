@@ -102,8 +102,10 @@ class ImageWidgetTest : BinaryWidgetTest<ImageWidget, StringData>() {
 
     @Test
     fun `clearing the answer removes the existing answer and its file`() {
-        super.callingClearShouldRemoveTheExistingAnswer()
+        super.getAnswerShouldReturnExistingAnswerIfPromptHasExistingAnswer()
+        spyWidget!!.cleanUpAnswer()
 
+        assertThat(spyWidget!!.answer, equalTo(null))
         val promptIndex = formEntryPrompt.index.toString()
         assertThat(questionMediaManager.originalFiles[promptIndex], equalTo(formEntryPrompt.answerText))
         assertThat(questionMediaManager.recentFiles[promptIndex], equalTo(null))

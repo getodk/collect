@@ -75,7 +75,7 @@ public abstract class BaseImageWidget extends QuestionWidget implements FileWidg
     }
 
     @Override
-    public void clearAnswer() {
+    public void cleanUpAnswer() {
         deleteFile();
         imageView.setImageDrawable(null);
         imageView.setVisibility(View.GONE);

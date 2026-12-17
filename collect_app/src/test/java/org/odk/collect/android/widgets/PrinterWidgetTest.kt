@@ -12,7 +12,6 @@ import org.mockito.kotlin.whenever
 import org.odk.collect.android.R
 import org.odk.collect.android.formentry.PrinterWidgetViewModel
 import org.odk.collect.android.formentry.questions.QuestionDetails
-import org.odk.collect.android.support.WidgetTestActivity
 import org.odk.collect.android.utilities.QuestionMediaManager
 import org.odk.collect.android.widgets.base.QuestionWidgetTest
 import org.odk.collect.androidshared.ui.multiclicksafe.MultiClickSafeMaterialButton
@@ -57,20 +56,12 @@ class PrinterWidgetTest : QuestionWidgetTest<PrinterWidget, IAnswerData>() {
     }
 
     @Test
-    override fun widgetShouldBeRegisteredForContextMenu() {
-        val viewsRegisterForContextMenu = (activity as WidgetTestActivity).viewsRegisterForContextMenu
-
-        assertThat(viewsRegisterForContextMenu.isEmpty(), equalTo(true))
+    fun `#canRemoveAnswer returns false`() {
+        assertThat(createWidget().canRemoveAnswer(), equalTo(false))
     }
 
     @Test
     override fun usingReadOnlyOptionShouldMakeAllClickableElementsDisabled() = Unit // ignore
-
-    @Test
-    override fun callingClearShouldRemoveTheExistingAnswer() = Unit // ignore
-
-    @Test
-    override fun callingClearShouldCallValueChangeListeners() = Unit // ignore
 
     @Test
     override fun getAnswerShouldReturnExistingAnswerIfPromptHasExistingAnswer() = Unit // ignore

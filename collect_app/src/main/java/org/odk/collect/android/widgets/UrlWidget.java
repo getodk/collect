@@ -50,8 +50,8 @@ public class UrlWidget extends QuestionWidget {
     }
 
     @Override
-    public void clearAnswer() {
-        ToastUtils.showShortToast("URL is readonly");
+    public boolean canRemoveAnswer() {
+        return false;
     }
 
     @Override

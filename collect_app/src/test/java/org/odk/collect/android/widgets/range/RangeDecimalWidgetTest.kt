@@ -59,21 +59,6 @@ class RangeDecimalWidgetTest : QuestionWidgetTest<RangeDecimalWidget, DecimalDat
     override fun getNextAnswer() = DecimalData(2.5)
 
     @Test
-    fun clearAnswer_hidesCurrentValueLabelAndThumb() {
-        whenever(formEntryPrompt.answerValue).thenReturn(DecimalData(1.5))
-
-        widget.clearAnswer()
-
-        composeRule
-            .onNodeWithContentDescription(org.odk.collect.strings.R.string.current_slider_value)
-            .assertIsNotDisplayed()
-
-        composeRule
-            .onNodeWithContentDescription(org.odk.collect.strings.R.string.slider_thumb)
-            .assertIsNotDisplayed()
-    }
-
-    @Test
     fun changingSliderValue_showsCurrentValueLabelAndThumb() {
         createWidget()
 
@@ -89,14 +74,6 @@ class RangeDecimalWidgetTest : QuestionWidgetTest<RangeDecimalWidget, DecimalDat
         composeRule
             .onNodeWithContentDescription(org.odk.collect.strings.R.string.slider_thumb)
             .assertIsDisplayed()
-    }
-
-    @Test
-    fun clearAnswer_callsValueChangeListener() {
-        whenever(formEntryPrompt.answerValue).thenReturn(DecimalData(1.5))
-        val valueChangedListener = mockValueChangedListener(widget)
-        widget.clearAnswer()
-        verify(valueChangedListener).widgetValueChanged(widget)
     }
 
     @Test

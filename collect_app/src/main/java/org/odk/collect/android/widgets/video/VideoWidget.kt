@@ -79,14 +79,13 @@ class VideoWidget(
 
     @Deprecated("Should be replaced by FileAnswerDelegate")
     override fun deleteFile() {
-        questionMediaManager.deleteAnswerFile(
-            formEntryPrompt.getIndex().toString(),
-            questionMediaManager.getAnswerFile(binaryName)!!.absolutePath
-        )
+        questionMediaManager.getAnswerFile(binaryName)?.let {
+            questionMediaManager.deleteAnswerFile(formEntryPrompt.index.toString(), it.absolutePath)
+        }
         binaryName = null
     }
 
-    override fun clearAnswer() {
+    override fun cleanUpAnswer() {
         deleteFile()
         widgetValueChanged()
     }

@@ -130,13 +130,4 @@ class CounterWidgetTest : QuestionWidgetTest<CounterWidget, IAnswerData>() {
         widget.binding.plusButton.performClick()
         verify(valueChangedListener).widgetValueChanged(widget)
     }
-
-    @Test
-    fun `#clearAnswer should remove the displayed value`() {
-        whenever(formEntryPrompt.answerValue).thenReturn(IntegerData(10))
-
-        assertThat(widget.binding.value.text.toString(), equalTo("10"))
-        widget.clearAnswer()
-        assertThat(widget.binding.value.text.toString(), equalTo(""))
-    }
 }

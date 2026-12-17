@@ -71,11 +71,6 @@ class SelectOneFromMapWidget(
         return answer
     }
 
-    override fun clearAnswer() {
-        updateAnswer(null)
-        widgetValueChanged()
-    }
-
     override fun setOnLongClickListener(l: OnLongClickListener?) {}
 
     private fun updateAnswer(answer: SelectOneData?) {

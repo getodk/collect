@@ -162,10 +162,8 @@ import org.odk.collect.android.utilities.InstancesRepositoryProvider;
 import org.odk.collect.android.utilities.MediaUtils;
 import org.odk.collect.android.utilities.SavepointsRepositoryProvider;
 import org.odk.collect.android.utilities.SoftKeyboardController;
-import org.odk.collect.android.widgets.geo.GeoPolyWidget;
 import org.odk.collect.android.widgets.MediaWidgetAnswerViewModel;
 import org.odk.collect.android.widgets.QuestionWidget;
-import org.odk.collect.android.widgets.datetime.DateTimeWidget;
 import org.odk.collect.android.widgets.datetime.pickers.CustomDatePickerDialog;
 import org.odk.collect.android.widgets.datetime.pickers.CustomTimePickerDialog;
 import org.odk.collect.android.widgets.geo.GeoPointMapDialogFragment;
@@ -975,14 +973,11 @@ public class FormFillingActivity extends LocalizedActivity implements CollectCom
     }
 
     /**
-     * Clears the answer on the screen.
+     * Removes the answer from the form, after letting the widget clean up (delete files for example).
      */
     private void clearAnswer(QuestionWidget qw) {
-        if (qw instanceof GeoPolyWidget) {
-            formEntryViewModel.answerQuestion(qw.getFormEntryPrompt().getIndex(), null);
-        } else if (qw.getAnswer() != null || qw instanceof DateTimeWidget) {
-            qw.clearAnswer();
-        }
+        qw.cleanUpAnswer();
+        formEntryViewModel.answerQuestion(qw.getFormEntryPrompt().getIndex(), null);
     }
 
     @Override
@@ -992,7 +987,10 @@ public class FormFillingActivity extends LocalizedActivity implements CollectCom
             super.onCreateContextMenu(menu, v, menuInfo);
             FormController formController = getFormController();
 
-            menu.add(0, v.getId(), 0, getString(org.odk.collect.strings.R.string.clear_answer));
+            QuestionWidget widget = getWidgetWithId(v.getId());
+            if (widget != null && widget.canRemoveAnswer()) {
+                menu.add(0, v.getId(), 0, getString(org.odk.collect.strings.R.string.clear_answer));
+            }
             if (formController.indexContainsRepeatableGroup()) {
                 menu.add(0, DELETE_REPEAT, 0, getString(org.odk.collect.strings.R.string.delete_repeat));
             }
@@ -1005,18 +1003,27 @@ public class FormFillingActivity extends LocalizedActivity implements CollectCom
         if (item.getItemId() == DELETE_REPEAT) {
             DialogFragmentUtils.showIfNotShowing(DeleteRepeatDialogFragment.class, getSupportFragmentManager());
         } else {
-            ODKView odkView = getCurrentViewIfODKView();
-            if (odkView != null) {
-                for (QuestionWidget qw : odkView.getWidgets()) {
-                    if (item.getItemId() == qw.getId()) {
-                        createClearDialog(qw);
-                        break;
-                    }
-                }
+            QuestionWidget widget = getWidgetWithId(item.getItemId());
+            if (widget != null) {
+                createClearDialog(widget);
             }
         }
 
         return super.onContextItemSelected(item);
+    }
+
+    @Nullable
+    private QuestionWidget getWidgetWithId(int id) {
+        ODKView odkView = getCurrentViewIfODKView();
+        if (odkView != null) {
+            for (QuestionWidget widget : odkView.getWidgets()) {
+                if (widget.getId() == id) {
+                    return widget;
+                }
+            }
+        }
+
+        return null;
     }
 
     public void deleteGroup() {

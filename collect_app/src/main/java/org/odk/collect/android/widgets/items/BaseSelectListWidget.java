@@ -66,12 +66,6 @@ public abstract class BaseSelectListWidget extends QuestionWidget implements Mul
     }
 
     @Override
-    public void clearAnswer() {
-        recyclerViewAdapter.clearAnswer();
-        widgetValueChanged();
-    }
-
-    @Override
     public int getChoiceCount() {
         return recyclerViewAdapter.getItemCount();
     }

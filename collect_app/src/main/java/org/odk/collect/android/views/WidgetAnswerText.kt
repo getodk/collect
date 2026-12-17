@@ -161,14 +161,6 @@ class WidgetAnswerText(context: Context, attrs: AttributeSet?) : FrameLayout(con
         }
     }
 
-    fun clearAnswer() {
-        binding.editText.text = null
-        binding.textView.text = null
-        if (!isEditableState()) {
-            binding.root.visibility = GONE
-        }
-    }
-
     fun setError(error: String?) {
         binding.textInputLayout.post {
             binding.textInputLayout.error = error

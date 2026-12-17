@@ -15,10 +15,9 @@ class ArbitraryFileWidgetDelegate(
     }
 
     fun deleteFile(formEntryPromptIndex: String, answer: String?) {
-        questionMediaManager.deleteAnswerFile(
-            formEntryPromptIndex,
-            questionMediaManager.getAnswerFile(answer)!!.absolutePath
-        )
+        questionMediaManager.getAnswerFile(answer)?.let {
+            questionMediaManager.deleteAnswerFile(formEntryPromptIndex, it.absolutePath)
+        }
     }
 
     fun setData(

@@ -253,17 +253,6 @@ public class ListMultiWidget extends QuestionWidget implements MultiChoiceWidget
     }
 
     @Override
-    public void clearAnswer() {
-        for (int i = 0; i < checkBoxes.size(); i++) {
-            CheckBox c = checkBoxes.get(i);
-            if (c.isChecked()) {
-                c.setChecked(false);
-            }
-        }
-        widgetValueChanged();
-    }
-
-    @Override
     public IAnswerData getAnswer() {
         List<Selection> vc = new ArrayList<>();
         for (int i = 0; i < checkBoxes.size(); i++) {

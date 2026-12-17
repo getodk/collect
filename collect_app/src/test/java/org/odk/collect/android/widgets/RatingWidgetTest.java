@@ -146,23 +146,6 @@ public class RatingWidgetTest {
     }
 
     @Test
-    public void clearAnswer_clearsWidgetAnswer() {
-        RatingWidget widget = createWidget(promptWithQuestionAndAnswer(rangeQuestion, new StringData("3")));
-        widget.clearAnswer();
-        assertThat(widget.binding.ratingBar1.getRating(), equalTo(0.0F));
-    }
-
-    @Test
-    public void clearAnswer_callsValueChangeListeners() {
-        RatingWidget widget = createWidget(promptWithQuestionAndAnswer(rangeQuestion, new StringData("3")));
-        WidgetValueChangedListener valueChangedListener = mockValueChangedListener(widget);
-        widget.setValueChangedListener(valueChangedListener);
-        widget.clearAnswer();
-
-        verify(valueChangedListener, atLeastOnce()).widgetValueChanged(widget);
-    }
-
-    @Test
     public void changingRating_callsValueChangeListeners_forRatingBarInSingleLine() {
         RatingWidget widget = createWidget(promptWithQuestionAndAnswer(rangeQuestion, null));
         WidgetValueChangedListener valueChangedListener = mockValueChangedListener(widget);

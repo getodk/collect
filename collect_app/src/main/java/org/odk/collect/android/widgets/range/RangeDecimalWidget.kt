@@ -80,9 +80,4 @@ class RangeDecimalWidget(
     override fun setOnLongClickListener(l: OnLongClickListener?) = Unit
 
     override fun shouldSuppressFlingGesture() = shouldSuppressFlingGesture
-
-    override fun clearAnswer() {
-        rangeSliderState = rangeSliderState.copy(sliderValue = null)
-        widgetValueChanged()
-    }
 }

@@ -108,12 +108,6 @@ public class DateTimeWidget extends QuestionWidget implements WidgetDataReceiver
     }
 
     @Override
-    public void clearAnswer() {
-        resetAnswerFields();
-        widgetValueChanged();
-    }
-
-    @Override
     public void setOnLongClickListener(OnLongClickListener l) {
         binding.dateWidget.dateButton.setOnLongClickListener(l);
         binding.dateWidget.dateAnswerText.setOnLongClickListener(l);
@@ -145,12 +139,6 @@ public class DateTimeWidget extends QuestionWidget implements WidgetDataReceiver
             binding.timeWidget.timeAnswerText.setText(new TimeData(selectedDateTime.toDate()).getDisplayText());
             widgetValueChanged();
         }
-    }
-
-    private void resetAnswerFields() {
-        selectedDateTime = DateTimeUtils.getCurrentDateTime();
-        binding.dateWidget.dateAnswerText.setText(org.odk.collect.strings.R.string.no_date_selected);
-        binding.timeWidget.timeAnswerText.setText(org.odk.collect.strings.R.string.no_time_selected);
     }
 
     private boolean isNullValue() {

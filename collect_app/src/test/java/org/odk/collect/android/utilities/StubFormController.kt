@@ -102,6 +102,7 @@ open class StubFormController : FormController {
 
     override fun isDisplayableGroup(index: FormIndex?): Boolean = false
 
+    @Throws(JavaRosaException::class)
     override fun saveOneScreenAnswer(
         index: FormIndex?,
         data: IAnswerData?,

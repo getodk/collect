@@ -15,7 +15,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
-import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.odk.collect.android.fakes.FakePermissionsProvider
 import org.odk.collect.android.formentry.FormEntryViewModel
@@ -27,7 +26,6 @@ import org.odk.collect.android.support.MockFormEntryPromptBuilder
 import org.odk.collect.android.support.WidgetTestActivity
 import org.odk.collect.android.widgets.support.FormElementFixtures.selectChoice
 import org.odk.collect.android.widgets.support.NoOpMapFragment
-import org.odk.collect.android.widgets.support.QuestionWidgetHelpers.mockValueChangedListener
 import org.odk.collect.android.widgets.support.QuestionWidgetHelpers.promptWithAnswer
 import org.odk.collect.android.widgets.support.QuestionWidgetHelpers.widgetDependencies
 import org.odk.collect.android.widgets.utilities.QuestionFontSizeUtils
@@ -199,54 +197,5 @@ class SelectOneFromMapWidgetTest {
             widgetDependencies()
         )
         assertThat(widget.answer, equalTo(answer))
-    }
-
-    @Test
-    fun `clearAnswer removes answer`() {
-        val selectChoice = selectChoice(value = "a")
-        val answer = SelectOneData(selectChoice.selection())
-
-        val widget = SelectOneFromMapWidget(
-            activityController.get(),
-            QuestionDetails(promptWithAnswer(answer)),
-            widgetDependencies()
-        )
-        widget.clearAnswer()
-        assertThat(widget.answer, equalTo(null))
-    }
-
-    @Test
-    fun `clearAnswer calls value changed listener`() {
-        val selectChoice = selectChoice(value = "a")
-        val answer = SelectOneData(selectChoice.selection())
-
-        val widget = SelectOneFromMapWidget(
-            activityController.get(),
-            QuestionDetails(promptWithAnswer(answer)),
-            widgetDependencies()
-        )
-
-        val mockValueChangedListener = mockValueChangedListener(widget)
-        widget.clearAnswer()
-        verify(mockValueChangedListener).widgetValueChanged(widget)
-    }
-
-    @Test
-    fun `clearAnswer updates shown answer`() {
-        val choices = listOf(selectChoice("a"), selectChoice("b"))
-        val prompt = MockFormEntryPromptBuilder()
-            .withSelectChoices(choices)
-            .withSelectChoiceText(mapOf(choices[0] to "A", choices[1] to "B"))
-            .withAnswer(SelectOneData(choices[0].selection()))
-            .build()
-
-        val widget = SelectOneFromMapWidget(
-            activityController.get(),
-            QuestionDetails(prompt),
-            widgetDependencies()
-        )
-
-        widget.clearAnswer()
-        assertThat(widget.binding.answer.text, equalTo(""))
     }
 }

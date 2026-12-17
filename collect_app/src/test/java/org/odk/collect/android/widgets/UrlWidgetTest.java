@@ -56,17 +56,9 @@ public class UrlWidgetTest {
     }
 
     @Test
-    public void clearAnswer_doesNotClearWidgetAnswer() {
+    public void canRemoveAnswer_returnsFalse() {
         UrlWidget widget = createWidget(promptWithAnswer(new StringData("blah")));
-        widget.clearAnswer();
-        assertThat(widget.getAnswer().getDisplayText(), equalTo("blah"));
-    }
-
-    @Test
-    public void clearAnswer_showsToastThatTheUrlIsReadOnly() {
-        UrlWidget widget = createWidget(promptWithAnswer(new StringData("blah")));
-        widget.clearAnswer();
-        assertThat(ShadowToast.getTextOfLatestToast(), equalTo("URL is readonly"));
+        assertThat(widget.canRemoveAnswer(), equalTo(false));
     }
 
     @Test

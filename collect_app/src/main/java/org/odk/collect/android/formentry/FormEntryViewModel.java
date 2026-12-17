@@ -284,7 +284,7 @@ public class FormEntryViewModel extends ViewModel implements SelectChoiceLoader 
         worker.immediate(() -> {
             try {
                 FormEntryPrompt prompt = formController.getQuestionPrompt(index);
-                boolean autoAdvance = Appearances.isQuick(prompt);
+                boolean autoAdvance = answer != null && Appearances.isQuick(prompt);
                 ValidationResult result = formController.saveOneScreenAnswer(index, answer, autoAdvance);
 
                 if (result instanceof FailedValidationResult) {
@@ -298,7 +298,8 @@ public class FormEntryViewModel extends ViewModel implements SelectChoiceLoader 
                     }
                 }
             } catch (JavaRosaException e) {
-                throw new RuntimeException(e);
+                error.postValue(new FormError.NonFatal(e.getMessage()));
+                updateIndex(true, null, index);
             }
         });
     }

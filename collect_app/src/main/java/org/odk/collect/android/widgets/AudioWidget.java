@@ -117,12 +117,14 @@ public class AudioWidget extends QuestionWidget implements FileWidget, WidgetDat
     @Override
     public void deleteFile() {
         audioPlayer.stop();
-        questionMediaManager.deleteAnswerFile(getFormEntryPrompt().getIndex().toString(), getAudioFile().getAbsolutePath());
-        binaryName = null;
+        if (binaryName != null) {
+            questionMediaManager.deleteAnswerFile(getFormEntryPrompt().getIndex().toString(), getAudioFile().getAbsolutePath());
+            binaryName = null;
+        }
     }
 
     @Override
-    public void clearAnswer() {
+    public void cleanUpAnswer() {
         deleteFile();
         widgetValueChanged();
         updateVisibilities();
@@ -218,7 +220,7 @@ public class AudioWidget extends QuestionWidget implements FileWidget, WidgetDat
                     new MaterialAlertDialogBuilder(getContext())
                             .setTitle(org.odk.collect.strings.R.string.delete_answer_file_question)
                             .setMessage(org.odk.collect.strings.R.string.answer_file_delete_warning)
-                            .setPositiveButton(org.odk.collect.strings.R.string.delete_answer_file, (dialog, which) -> clearAnswer())
+                            .setPositiveButton(org.odk.collect.strings.R.string.delete_answer_file, (dialog, which) -> cleanUpAnswer())
                             .setNegativeButton(org.odk.collect.strings.R.string.cancel, null)
                             .show();
                 }

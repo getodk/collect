@@ -71,7 +71,7 @@ class ExArbitraryFileWidget(
         }
     }
 
-    override fun clearAnswer() {
+    override fun cleanUpAnswer() {
         deleteFile()
         widgetValueChanged()
     }

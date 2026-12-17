@@ -235,18 +235,6 @@ public class ListWidget extends QuestionWidget implements MultiChoiceWidget, OnC
     }
 
     @Override
-    public void clearAnswer() {
-        for (RadioButton button : this.buttons) {
-            if (button.isChecked()) {
-                button.setChecked(false);
-                widgetValueChanged();
-                return;
-            }
-        }
-        widgetValueChanged();
-    }
-
-    @Override
     public IAnswerData getAnswer() {
         int i = getCheckedId();
         if (i == -1) {

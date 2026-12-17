@@ -191,13 +191,13 @@ public class LabelWidget extends QuestionWidget {
     }
 
     @Override
-    public void clearAnswer() {
-        // Do nothing, no answers to clear
+    public IAnswerData getAnswer() {
+        return null;
     }
 
     @Override
-    public IAnswerData getAnswer() {
-        return null;
+    public boolean canRemoveAnswer() {
+        return false;
     }
 
     @Override

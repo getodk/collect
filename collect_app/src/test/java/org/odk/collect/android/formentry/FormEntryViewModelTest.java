@@ -455,6 +455,36 @@ public class FormEntryViewModelTest {
     }
 
     @Test
+    public void answerQuestion_whenThereIsAnErrorSaving_setsErrorWithMessage() {
+        TreeReference reference = new TreeReference();
+        reference.add("blah", TreeReference.INDEX_UNBOUND);
+        FormIndex formIndex = new FormIndex(null, 1, 1, reference);
+        FormEntryPrompt prompt = new MockFormEntryPromptBuilder().build();
+        formController.setPrompt(formIndex, prompt);
+        formController.setSaveError(new JavaRosaException(new IOException("OH NO")));
+
+        viewModel.answerQuestion(formIndex, new StringData("answer"));
+        scheduler.flush(true);
+
+        assertThat(viewModel.getError().getValue(), equalTo(new FormError.NonFatal("OH NO")));
+    }
+
+    @Test
+    public void answerQuestion_whenThereIsAnErrorSaving_updatesScreen() {
+        TreeReference reference = new TreeReference();
+        reference.add("blah", TreeReference.INDEX_UNBOUND);
+        FormIndex formIndex = new FormIndex(null, 1, 1, reference);
+        FormEntryPrompt prompt = new MockFormEntryPromptBuilder().build();
+        formController.setPrompt(formIndex, prompt);
+        formController.setSaveError(new JavaRosaException(new IOException("OH NO")));
+
+        viewModel.answerQuestion(formIndex, new StringData("answer"));
+        scheduler.flush(true);
+
+        assertThat(getOrAwaitValue(viewModel.getCurrentIndex()).getQuestionIndex(), equalTo(formIndex));
+    }
+
+    @Test
     public void answerQuestion_whenQuestionIsAutoAdvance_movesForward() {
         TreeReference reference = new TreeReference();
         reference.add("blah", TreeReference.INDEX_UNBOUND);
@@ -469,6 +499,23 @@ public class FormEntryViewModelTest {
         viewModel.answerQuestion(formIndex, new StringData("answer"));
         scheduler.flush(true);
         assertThat(formController.getFormIndex(), equalTo(new FormIndex(null, originalIndex.getLocalIndex() + 1, 0, new TreeReference())));
+    }
+
+    @Test
+    public void answerQuestion_whenQuestionIsAutoAdvance_andAnswerIsNull_doesNotMoveForward() {
+        TreeReference reference = new TreeReference();
+        reference.add("blah", TreeReference.INDEX_UNBOUND);
+        FormIndex formIndex = new FormIndex(null, 1, 1, reference);
+        FormEntryPrompt prompt = new MockFormEntryPromptBuilder()
+                .withControlType(CONTROL_SELECT_ONE)
+                .withAppearance(Appearances.QUICK)
+                .build();
+        formController.setPrompt(formIndex, prompt);
+
+        FormIndex originalIndex = formController.getFormIndex();
+        viewModel.answerQuestion(formIndex, null);
+        scheduler.flush(true);
+        assertThat(formController.getFormIndex(), equalTo(originalIndex));
     }
 
     @Test

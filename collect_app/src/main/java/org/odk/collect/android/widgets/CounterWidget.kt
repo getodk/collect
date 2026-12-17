@@ -69,11 +69,6 @@ class CounterWidget(
         return StringWidgetUtils.getIntegerData(value?.toString().orEmpty(), formEntryPrompt)
     }
 
-    override fun clearAnswer() {
-        value = null
-        widgetValueChanged()
-    }
-
     companion object {
         const val MAX_VALUE = 999999999
     }

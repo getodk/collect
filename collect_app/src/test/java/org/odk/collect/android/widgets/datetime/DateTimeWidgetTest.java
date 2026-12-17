@@ -157,25 +157,6 @@ public class DateTimeWidgetTest {
     }
 
     @Test
-    public void clearAnswer_clearsWidgetAnswer() {
-        DateTimeWidget widget = createWidget(promptWithQuestionDefAndAnswer(questionDef, new DateTimeData(localDateTime.toDate())));
-        widget.clearAnswer();
-
-        assertThat(widget.getAnswer(), nullValue());
-        assertEquals(widget.binding.dateWidget.dateAnswerText.getText(), widget.getContext().getString(org.odk.collect.strings.R.string.no_date_selected));
-        assertEquals(widget.binding.timeWidget.timeAnswerText.getText(), widget.getContext().getString(org.odk.collect.strings.R.string.no_time_selected));
-    }
-
-    @Test
-    public void clearAnswer_callValueChangeListener() {
-        DateTimeWidget widget = createWidget(promptWithQuestionDefAndAnswer(questionDef, new DateTimeData(localDateTime.toDate())));
-        WidgetValueChangedListener valueChangedListener = mockValueChangedListener(widget);
-        widget.clearAnswer();
-
-        verify(valueChangedListener).widgetValueChanged(widget);
-    }
-
-    @Test
     public void clickingButtonForLong_callsLongClickListener() {
         DateTimeWidget widget = createWidget(promptWithQuestionDefAndAnswer(questionDef, null));
         widget.setOnLongClickListener(onLongClickListener);

@@ -76,7 +76,7 @@ class TimedGridWidget(
 
     override fun getAnswer() = widgetDelegate.getAnswer()
 
-    override fun clearAnswer() {}
+    override fun canRemoveAnswer() = false
 
     override fun setOnLongClickListener(l: OnLongClickListener?) {}
 

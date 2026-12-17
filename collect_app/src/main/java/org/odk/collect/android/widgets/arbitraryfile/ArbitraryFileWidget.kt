@@ -69,7 +69,7 @@ class ArbitraryFileWidget(
         }
     }
 
-    override fun clearAnswer() {
+    override fun cleanUpAnswer() {
         deleteFile()
         widgetValueChanged()
     }

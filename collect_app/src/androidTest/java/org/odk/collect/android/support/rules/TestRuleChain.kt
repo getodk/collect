@@ -12,7 +12,10 @@ object TestRuleChain {
 
     @JvmStatic
     @JvmOverloads
-    fun chain(testDependencies: TestDependencies = TestDependencies()): RuleChain {
+    fun chain(
+        testDependencies: TestDependencies = TestDependencies(),
+        longPressMenuEnabled: Boolean = false
+    ): RuleChain {
         val asyncWorkTrackerIdlingResource = AsyncWorkTrackerIdlingResource()
         val countingTaskExecutorIdlingResource = CountingTaskExecutorIdlingResource()
         val pageComposeRule = PageComposeRule()
@@ -23,7 +26,7 @@ object TestRuleChain {
             .around(createGrantPermissionRule())
             .around(ResetRotationRule())
             .around(PrepDeviceForTestsRule())
-            .around(ResetStateRule(testDependencies))
+            .around(ResetStateRule(testDependencies, longPressMenuEnabled))
             .around(countingTaskExecutorIdlingResource)
             .around(
                 IdlingResourceRule(

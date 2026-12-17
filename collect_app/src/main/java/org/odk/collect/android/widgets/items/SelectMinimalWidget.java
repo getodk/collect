@@ -46,12 +46,6 @@ public abstract class SelectMinimalWidget extends QuestionWidget implements Widg
     }
 
     @Override
-    public void clearAnswer() {
-        binding.answer.setText(org.odk.collect.strings.R.string.select_answer);
-        widgetValueChanged();
-    }
-
-    @Override
     public int getChoiceCount() {
         return items.size();
     }

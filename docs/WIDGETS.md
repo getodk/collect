@@ -35,12 +35,6 @@ public class TriggerWidget extends QuestionWidget {
     }
 
     @Override
-    public void clearAnswer() {
-        triggerButton.setChecked(false);
-        widgetValueChanged();
-    }
-
-    @Override
     public void setOnLongClickListener(OnLongClickListener l) {
         triggerButton.setOnLongClickListener(l);
     }
@@ -57,9 +51,9 @@ To create your own widget your class needs to override several methods:
 
 * `onCreateWidgetView` - Returns the `View` object that represents the interface for answering the question. This will be rendered underneath the question's `label`, `hint` and `guidance_hint`. This method is passed the question itself (as a `FormEntryPrompt`) which will often be needed in rendering the widget. It is also passed the size to be used for question text and controls (like buttons).
 * `getAnswer` - Returns the current answer for the question. Can be `null` if the question has not been answered yet.
-* `clearAnswer` - Called when the answer for this question needs to be cleared for some reason. The implementation of this method should reset the UI of the widget.
 * `setOnLongClickListener` - Used to make sure clickable views in the widget work with the long click feature (shows the "Edit Prompt" menu). The passed listener should be set as the long click listener on clickable views in the widget.
 * `cancelLongPress` - As above this is used to make sure long click features work. The `cancelLongPress` call should simply be forwarded to clickable views in the widget.
+* `cleanUpAnswer` - Called when the answer for this question is removed. Only needs to be overridden if there is something to clean up besides the answer itself (like files). The answer is removed from the form separately and the widget is then recreated, so there's no need to reset its UI.
 
 As you'll see from the example you need to call `widgetValueChanged` whenever the answer is changed in someway. This will make sure that any listeners attached to the widget will be called. `render` must be called in your widget's constructor to signal that it's safe to call `onCreateWidgetView` and show the widget on screen.
 
@@ -86,23 +80,6 @@ public class TriggerWidgetTest {
     public void getAnswer_whenPromptHasAnswer_returnsAnswer() {
         TriggerWidget widget = createWidget(promptWithAnswer(new StringData("OK")));
         assertThat(widget.getAnswer().getDisplayText(), equalTo("OK"));
-    }
-
-    @Test
-    public void clearAnswer_clearsWidgetAnswer() {
-        TriggerWidget widget = createWidget(promptWithAnswer(new StringData("OK")));
-
-        widget.clearAnswer();
-        assertThat(widget.getAnswer(), nullValue());
-    }
-
-    @Test
-    public void clearAnswer_callsValueChangeListeners() {
-        TriggerWidget widget = createWidget(promptWithAnswer(null));
-        WidgetValueChangedListener valueChangedListener = mockValueChangedListener(widget);
-
-        widget.clearAnswer();
-        verify(valueChangedListener).widgetValueChanged(widget);
     }
 
     @Test
@@ -152,4 +129,4 @@ public class TriggerWidgetTest {
 }
 ```
 
-This example makes sure that the widget interface methods (`getAnswer`, `clearAnswer` etc) all behave as expected and also checks that the widget looks and behaves correctly. Widget test helpers make these tests easier to write and can be in `QuestionWidgetHelpers`.
+This example makes sure that the widget interface methods (`getAnswer` etc) all behave as expected and also checks that the widget looks and behaves correctly. Widget test helpers make these tests easier to write and can be in `QuestionWidgetHelpers`.

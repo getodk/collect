@@ -143,25 +143,6 @@ class GeoPointWidgetTest {
     }
 
     @Test
-    fun clearAnswer_clearsWidgetAnswer() {
-        val widget = createWidget(geoPointPrompt(answer = answer))
-        widget.clearAnswer()
-
-        assertThat(widget.answer, equalTo(null))
-        composeRule.onNodeWithText(answerToDisplay(answer)).assertDoesNotExist()
-        composeRule.onNodeWithClickLabel(string.get_point).assertIsDisplayed()
-    }
-
-    @Test
-    fun clearAnswer_callsValueChangeListeners() {
-        val widget = createWidget(geoPointPrompt())
-        val valueChangedListener = mockValueChangedListener(widget)
-        widget.clearAnswer()
-
-        verify(valueChangedListener).widgetValueChanged(widget)
-    }
-
-    @Test
     fun setData_updatesWidgetAnswer() {
         val widget = createWidget(geoPointPrompt())
         widget.setData(answer.displayText)
@@ -253,16 +234,6 @@ class GeoPointWidgetTest {
         composeRule.onNodeWithText(answerToDisplay(answer)).performTouchInput { longClick() }
 
         assertThat(activity.viewsWithShownContextMenu, equalTo(listOf<View>(widget, widget)))
-    }
-
-    @Test
-    fun buttonClick_requestsGeoPoint_whenAnswerIsCleared() {
-        val prompt = geoPointPrompt(answer = answer)
-        val widget = createWidget(prompt)
-        widget.clearAnswer()
-        composeRule.onNodeWithClickLabel(string.get_point).performClick()
-
-        verify(geoDataRequester).requestGeoPoint(prompt, waitingForDataRegistry)
     }
 
     @Test

@@ -92,11 +92,6 @@ public class RatingWidget extends QuestionWidget {
                 : new IntegerData((int) (binding.ratingBar1.getRating() + binding.ratingBar2.getRating()));
     }
 
-    @Override
-    public void clearAnswer() {
-        binding.ratingBar1.setRating(0.0F);
-    }
-
     @SuppressLint("ClickableViewAccessibility")
     private void setUpRatingBar(int maxNumberOfStars) {
         // to quickly change rating on other rating bar in case onRatingChange listener is not called

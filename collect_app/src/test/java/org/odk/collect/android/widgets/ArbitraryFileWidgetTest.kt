@@ -128,7 +128,7 @@ class ArbitraryFileWidgetTest : FileWidgetTest<ArbitraryFileWidget>() {
             .build()
 
         val widget = createWidget()
-        widget.clearAnswer()
+        widget.cleanUpAnswer()
         composeRule.onNodeWithText(initialAnswer.displayText).assertDoesNotExist()
     }
 
