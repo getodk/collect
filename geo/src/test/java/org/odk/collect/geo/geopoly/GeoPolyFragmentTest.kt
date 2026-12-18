@@ -3,21 +3,20 @@ package org.odk.collect.geo.geopoly
 import android.app.Application
 import android.widget.Spinner
 import androidx.activity.OnBackPressedDispatcher
+import androidx.annotation.StringRes
 import androidx.fragment.app.testing.FragmentScenario
 import androidx.lifecycle.MutableLiveData
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom
 import androidx.test.espresso.matcher.ViewMatchers.isChecked
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
-import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.hamcrest.MatcherAssert.assertThat
+import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.equalTo
 import org.hamcrest.Matchers.not
 import org.hamcrest.Matchers.notNullValue
@@ -143,8 +142,8 @@ class GeoPolyFragmentTest {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
 
-        startInput(R.id.automatic_mode)
-        onView(withId(R.id.record_button)).check(matches(not(isDisplayed())))
+        startInput(string.automatic_mode)
+        assertNotVisible(withContentDescription(string.record_geopoint))
     }
 
     @Test
@@ -153,8 +152,8 @@ class GeoPolyFragmentTest {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
 
-        startInput(R.id.manual_mode)
-        onView(withId(R.id.record_button)).check(matches(isDisplayed()))
+        startInput(string.manual_mode)
+        assertVisible(withContentDescription(string.record_geopoint))
     }
 
     @Test
@@ -163,7 +162,7 @@ class GeoPolyFragmentTest {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
 
-        startInput(R.id.placement_mode)
+        startInput(string.placement_mode)
         map.click(MapPoint(1.0, 1.0))
         assertVisible(withText(application.getString(string.collection_status_placement, 1)))
     }
@@ -174,7 +173,7 @@ class GeoPolyFragmentTest {
             GeoPolyFragment({ OnBackPressedDispatcher() }, outputMode = OutputMode.GEOSHAPE)
         }
 
-        startInput(R.id.placement_mode)
+        startInput(string.placement_mode)
         map.click(MapPoint(1.0, 1.0))
         assertThat(
             map.getPolygons()[0].points,
@@ -200,7 +199,7 @@ class GeoPolyFragmentTest {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
 
-        startInput(R.id.automatic_mode)
+        startInput(string.automatic_mode)
         assertVisible(
             withText(
                 application.getString(string.collection_status_auto_seconds_accuracy, 0, 20, 10)
@@ -232,7 +231,7 @@ class GeoPolyFragmentTest {
 
         val unacceptable = LocationAccuracy.Unacceptable(11.0f)
         locationTracker.currentLocation = Location(1.0, 1.0, accuracy = unacceptable.value)
-        startInput(R.id.automatic_mode)
+        startInput(string.automatic_mode)
         onView(isAssignableFrom(AccuracyStatusView::class.java)).check(
             matches(
                 hasAccuracy(
@@ -285,7 +284,7 @@ class GeoPolyFragmentTest {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
 
-        startInput(R.id.automatic_mode)
+        startInput(string.automatic_mode)
         locationTracker.currentLocation = Location(1.0, 1.0)
         assertVisible(
             withText(
@@ -300,7 +299,7 @@ class GeoPolyFragmentTest {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
 
-        startInput(R.id.automatic_mode)
+        startInput(string.automatic_mode)
         assertVisible(
             withText(
                 application.getString(string.collection_status_auto_seconds_accuracy, 0, 20, 10)
@@ -332,7 +331,7 @@ class GeoPolyFragmentTest {
         }
 
         locationTracker.currentLocation = Location(1.0, 1.0)
-        startInput(R.id.automatic_mode)
+        startInput(string.automatic_mode)
         scheduler.runForeground(0)
         assertVisible(
             withText(
@@ -461,7 +460,7 @@ class GeoPolyFragmentTest {
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPolyFragment.REQUEST_GEOPOLY, resultListener)
 
-        startInput(R.id.placement_mode)
+        startInput(string.placement_mode)
         map.click(MapPoint(1.0, 1.0))
         resultListener.clear()
 
@@ -482,7 +481,7 @@ class GeoPolyFragmentTest {
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPolyFragment.REQUEST_GEOPOLY, resultListener)
 
-        startInput(R.id.placement_mode)
+        startInput(string.placement_mode)
         map.click(MapPoint(1.0, 1.0))
         map.click(MapPoint(2.0, 2.0))
         resultListener.clear()
@@ -508,7 +507,7 @@ class GeoPolyFragmentTest {
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPolyFragment.REQUEST_GEOPOLY, resultListener)
 
-        startInput()
+        startInput(string.placement_mode)
         map.click(MapPoint(2.0, 2.0))
         resultListener.clear()
 
@@ -536,7 +535,7 @@ class GeoPolyFragmentTest {
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPolyFragment.REQUEST_GEOPOLY, resultListener)
 
-        startInput()
+        startInput(string.placement_mode)
         map.click(MapPoint(2.0, 2.0))
         resultListener.clear()
 
@@ -563,7 +562,7 @@ class GeoPolyFragmentTest {
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPolyFragment.REQUEST_GEOPOLY, resultListener)
 
-        startInput()
+        startInput(string.placement_mode)
         map.click(MapPoint(2.0, 2.0))
         resultListener.clear()
 
@@ -593,7 +592,7 @@ class GeoPolyFragmentTest {
             )
         }
 
-        startInput(R.id.automatic_mode)
+        startInput(string.automatic_mode)
         assertThat(locationTracker.retainMockAccuracy, equalTo(true))
     }
 
@@ -609,7 +608,7 @@ class GeoPolyFragmentTest {
             )
         }
 
-        startInput(R.id.automatic_mode)
+        startInput(string.automatic_mode)
         assertThat(locationTracker.retainMockAccuracy, equalTo(false))
     }
 
@@ -617,10 +616,10 @@ class GeoPolyFragmentTest {
     fun `skips point when manually recording duplicate of last point`() {
         launcherRule.launchInContainer { GeoPolyFragment({ OnBackPressedDispatcher() }) }
 
-        startInput(R.id.manual_mode)
+        startInput(string.manual_mode)
         locationTracker.currentLocation = Location(1.0, 1.0)
-        onView(withId(R.id.record_button)).perform(click())
-        onView(withId(R.id.record_button)).perform(click())
+        EspressoInteractions.clickOn(withContentDescription(string.record_geopoint))
+        EspressoInteractions.clickOn(withContentDescription(string.record_geopoint))
         assertThat(map.getPolyLines()[0].points.size, equalTo(1))
     }
 
@@ -628,7 +627,7 @@ class GeoPolyFragmentTest {
     fun `skips point when placing duplicate of last point`() {
         launcherRule.launchInContainer { GeoPolyFragment({ OnBackPressedDispatcher() }) }
 
-        startInput(R.id.placement_mode)
+        startInput(string.placement_mode)
         map.click(MapPoint(1.0, 1.0))
         map.click(MapPoint(1.0, 1.0))
         assertThat(map.getPolyLines()[0].points.size, equalTo(1))
@@ -713,7 +712,7 @@ class GeoPolyFragmentTest {
         val scenario =
             launcherRule.launchInContainer { GeoPolyFragment({ OnBackPressedDispatcher() }) }
 
-        onView(withId(R.id.layers)).perform(click())
+        EspressoInteractions.clickOn(withContentDescription(string.layer_data_file))
 
         scenario.recreate()
     }
@@ -728,7 +727,7 @@ class GeoPolyFragmentTest {
             )
         }
 
-        startInput(R.id.placement_mode)
+        startInput(string.placement_mode)
 
         invalidMessage.value = DisplayString.Raw("Blah")
         map.click(MapPoint(0.0, 0.0))
@@ -745,7 +744,7 @@ class GeoPolyFragmentTest {
             )
         }
 
-        startInput(R.id.manual_mode)
+        startInput(string.manual_mode)
 
         invalidMessage.value = DisplayString.Raw("Blah")
         EspressoInteractions.clickOn(withContentDescription(string.record_geopoint))
@@ -762,7 +761,7 @@ class GeoPolyFragmentTest {
             )
         }
 
-        startInput(R.id.automatic_mode)
+        startInput(string.automatic_mode)
 
         invalidMessage.value = DisplayString.Raw("Blah")
         locationTracker.currentLocation = Location(1.0, 1.0, 1.0, 1f)
@@ -819,7 +818,7 @@ class GeoPolyFragmentTest {
             )
         }
 
-        startInput(R.id.placement_mode)
+        startInput(string.placement_mode)
         map.click(MapPoint(0.0, 0.0))
 
         invalidMessage.value = DisplayString.Raw("blah")
@@ -844,7 +843,7 @@ class GeoPolyFragmentTest {
             )
         }
 
-        startInput(R.id.placement_mode)
+        startInput(string.placement_mode)
         map.click(MapPoint(0.0, 0.0))
 
         invalidMessage.value = DisplayString.Raw("blah")
@@ -895,7 +894,7 @@ class GeoPolyFragmentTest {
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPolyFragment.REQUEST_GEOPOLY, resultListener)
 
-        startInput(R.id.placement_mode)
+        startInput(string.placement_mode)
 
         map.click(MapPoint(0.0, 0.0))
         var result = resultListener.getAll().last()
@@ -926,7 +925,7 @@ class GeoPolyFragmentTest {
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPolyFragment.REQUEST_GEOPOLY, resultListener)
 
-        startInput(R.id.placement_mode)
+        startInput(string.placement_mode)
 
         map.click(MapPoint(0.0, 0.0))
         var result = resultListener.getAll().last()
@@ -1044,7 +1043,7 @@ class GeoPolyFragmentTest {
         val resultListener = FragmentResultRecorder()
         scenario.setFragmentResultListener(GeoPolyFragment.REQUEST_GEOPOLY, resultListener)
 
-        startInput(R.id.automatic_mode)
+        startInput(string.automatic_mode)
         locationTracker.currentLocation = Location(1.0, 1.0, 1.0, 1f)
         scheduler.runForeground(0)
         locationTracker.currentLocation = Location(2.0, 2.0, 1.0, 1f)
@@ -1077,7 +1076,7 @@ class GeoPolyFragmentTest {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
 
-        startInput(R.id.automatic_mode)
+        startInput(string.automatic_mode)
         locationTracker.currentLocation = Location(5.0, 5.0)
         assertThat(map.getCenter(), equalTo(MapPoint(5.0, 5.0)))
 
@@ -1104,7 +1103,7 @@ class GeoPolyFragmentTest {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
 
-        startInput(R.id.automatic_mode)
+        startInput(string.automatic_mode)
         locationTracker.currentLocation = Location(5.0, 5.0)
         assertThat(map.getCenter(), equalTo(MapPoint(5.0, 5.0)))
 
@@ -1164,7 +1163,7 @@ class GeoPolyFragmentTest {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
 
-        startInput(R.id.placement_mode)
+        startInput(string.placement_mode)
         map.click(MapPoint(1.0, 1.0))
         assertThat(map.getPolyLines()[0].clickable, equalTo(false))
     }
@@ -1177,7 +1176,7 @@ class GeoPolyFragmentTest {
                 onBackPressedDispatcher = { OnBackPressedDispatcher() })
         }
 
-        startInput(R.id.placement_mode)
+        startInput(string.placement_mode)
         map.click(MapPoint(1.0, 1.0))
         assertThat(map.getPolygons()[0].clickable, equalTo(false))
     }
@@ -1190,7 +1189,7 @@ class GeoPolyFragmentTest {
         startAutomaticInput(scenario, Interval.FIVE_SECONDS, AccuracyThreshold.THREE_METERS)
 
         launchNewInstance(scenario)
-        onView(withId(R.id.play)).perform(click())
+        EspressoInteractions.clickOn(withContentDescription(string.input_method))
         EspressoInteractions.clickOn(withText(string.start), root = isDialog())
 
         assertVisible(
@@ -1211,16 +1210,16 @@ class GeoPolyFragmentTest {
             GeoPolyFragment({ OnBackPressedDispatcher() })
         }
 
-        onView(withId(R.id.play)).perform(click())
-        onView(withId(R.id.automatic_mode)).inRoot(isDialog()).perform(click())
+        EspressoInteractions.clickOn(withContentDescription(string.input_method))
+        EspressoInteractions.clickOn(withText(string.automatic_mode), root = isDialog())
         setAutomaticOptions(scenario, Interval.FIVE_SECONDS, AccuracyThreshold.THREE_METERS)
         EspressoInteractions.clickOn(withText(string.cancel), root = isDialog())
 
         launchNewInstance(scenario)
-        onView(withId(R.id.play)).perform(click())
-        onView(withId(R.id.placement_mode)).inRoot(isDialog()).check(matches(isChecked()))
+        EspressoInteractions.clickOn(withContentDescription(string.input_method))
+        EspressoAssertions.assertVisible(allOf(withText(string.placement_mode), isChecked()), root = isDialog())
 
-        onView(withId(R.id.automatic_mode)).inRoot(isDialog()).perform(click())
+        EspressoInteractions.clickOn(withText(string.automatic_mode), root = isDialog())
         EspressoInteractions.clickOn(withText(string.start), root = isDialog())
         assertVisible(
             withText(
@@ -1270,8 +1269,8 @@ class GeoPolyFragmentTest {
         interval: Interval,
         accuracyThreshold: AccuracyThreshold
     ) {
-        onView(withId(R.id.play)).perform(click())
-        onView(withId(R.id.automatic_mode)).inRoot(isDialog()).perform(click())
+        EspressoInteractions.clickOn(withContentDescription(string.input_method))
+        EspressoInteractions.clickOn(withText(string.automatic_mode), root = isDialog())
         setAutomaticOptions(scenario, interval, accuracyThreshold)
         EspressoInteractions.clickOn(withText(string.start), root = isDialog())
     }
@@ -1300,13 +1299,10 @@ class GeoPolyFragmentTest {
         }
     }
 
-    private fun startInput(mode: Int? = null) {
-        onView(withId(R.id.play)).perform(click())
-
-        if (mode != null) {
-            onView(withId(mode)).inRoot(isDialog()).perform(click())
-            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
-        }
+    private fun startInput(@StringRes mode: Int) {
+        EspressoInteractions.clickOn(withContentDescription(string.input_method))
+        EspressoInteractions.clickOn(withText(mode), root = isDialog())
+        EspressoInteractions.clickOn(withText(string.start), root = isDialog())
     }
 }
 
