@@ -20,6 +20,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.OnBackPressedDispatcher
 import androidx.core.graphics.toColorInt
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
@@ -28,6 +30,7 @@ import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import org.odk.collect.androidshared.ui.DialogFragmentUtils.showIfNotShowing
 import org.odk.collect.androidshared.ui.FragmentFactoryBuilder
 import org.odk.collect.async.Scheduler
@@ -56,6 +59,7 @@ import org.odk.collect.webpage.WebPageService
 import javax.inject.Inject
 
 class GeoPointMapFragment(
+    val onBackPressedDispatcher: () -> OnBackPressedDispatcher,
     val inputPoint: MapPoint? = null,
     val draggable: Boolean = true,
     val readOnly: Boolean = false,
@@ -106,6 +110,16 @@ class GeoPointMapFragment(
 
     private val canChangePoint: Boolean
         get() = !readOnly && !isPointLocked
+
+    private val onBackPressedCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (geoPointViewModel.hasBeenModified()) {
+                showBackDialog()
+            } else {
+                cancel()
+            }
+        }
+    }
 
     private val currentLocationDelegate = CurrentLocationDelegate()
     private val mappableItemsDelegate = MappableItemsDelegate(background = true, clickable = false)
@@ -164,6 +178,8 @@ class GeoPointMapFragment(
             { newMapFragment: MapFragment -> this.initMap(newMapFragment) },
             { cancel() }
         )
+
+        onBackPressedDispatcher().addCallback(viewLifecycleOwner, onBackPressedCallback)
 
         if (mappableData != null) {
             showItemLoading(mappableData)
@@ -308,7 +324,7 @@ class GeoPointMapFragment(
         enableZoomButton()
 
         if (!draggable && !geoPointViewModel.hasGeoPoint() && !setClear) {
-            geoPointViewModel.place(point)
+            geoPointViewModel.place(point, automatically = true)
         }
         placeMarkerButton!!.isEnabled = canChangePoint
 
@@ -327,6 +343,14 @@ class GeoPointMapFragment(
 
     private fun cancel() {
         parentFragmentManager.setFragmentResult(REQUEST_GEOPOINT, Bundle.EMPTY)
+    }
+
+    private fun showBackDialog() {
+        MaterialAlertDialogBuilder(requireContext())
+            .setMessage(org.odk.collect.strings.R.string.geo_exit_warning)
+            .setPositiveButton(org.odk.collect.strings.R.string.discard) { _, _ -> cancel() }
+            .setNegativeButton(org.odk.collect.strings.R.string.cancel, null)
+            .show()
     }
 
     private fun onDragEnd(draggedFeatureId: Int) {
