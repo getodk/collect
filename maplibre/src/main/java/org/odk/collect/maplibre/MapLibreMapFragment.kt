@@ -28,7 +28,6 @@ import org.maplibre.android.plugins.annotation.SymbolManager
 import org.maplibre.android.plugins.scalebar.ScaleBarOptions
 import org.maplibre.android.plugins.scalebar.ScaleBarPlugin
 import org.maplibre.android.style.layers.BackgroundLayer
-import org.maplibre.android.style.layers.Layer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory.visibility
 import org.maplibre.android.style.layers.SymbolLayer
@@ -296,7 +295,7 @@ class MapLibreMapFragment(private val configuration: Configuration) :
         style.transition = TransitionOptions(style.transition.duration, style.transition.delay, false)
 
         styleIcons.onStyleLoaded(style)
-        addLabelsAnchor(style)
+        addOverlaysAnchor(style)
         loadReferenceOverlay(style)
 
         if (!annotationManagersCreated) {
@@ -307,7 +306,7 @@ class MapLibreMapFragment(private val configuration: Configuration) :
                 iconIgnorePlacement = true
                 addDragListener(symbolDragListener)
             }
-            val lineManager = LineManager(mapView, map, style, LABELS_ANCHOR_LAYER_ID, null).apply {
+            val lineManager = LineManager(mapView, map, style, OVERLAYS_ANCHOR_LAYER_ID, null).apply {
                 setLineCap(Property.LINE_CAP_ROUND)
             }
             val fillManager = FillManager(mapView, map, style, lineManager.layerId, null)
@@ -649,27 +648,30 @@ class MapLibreMapFragment(private val configuration: Configuration) :
     }
 
     /**
-     * Adds an empty layer just below the basemap's labels. Our lines, polygons and reference
-     * layers are added below it, so the labels stay on top of them like in Google Maps.
+     * Adds an invisible layer that marks where our lines, polygons and reference layers go: they
+     * are all added just below it.
+     *
+     * Normally it's placed below the basemap's labels so that lines and polygons don't cover them.
+     * With a reference layer it's placed above the labels instead, because the reference layer has
+     * to cover them too and lines and polygons have to stay above the reference layer.
      */
-    private fun addLabelsAnchor(style: Style) {
-        val anchor = BackgroundLayer(LABELS_ANCHOR_LAYER_ID).withProperties(visibility(Property.NONE))
-        getLabelLayers(style).firstOrNull()?.let { style.addLayerBelow(anchor, it.id) } ?: style.addLayer(anchor)
+    private fun addOverlaysAnchor(style: Style) {
+        val anchor = BackgroundLayer(OVERLAYS_ANCHOR_LAYER_ID).withProperties(visibility(Property.NONE))
+        val firstLabelLayer = style.layers.takeLastWhile { it is SymbolLayer }.firstOrNull()
+
+        if (referenceLayerFile == null && firstLabelLayer != null) {
+            style.addLayerBelow(anchor, firstLabelLayer.id)
+        } else {
+            style.addLayer(anchor)
+        }
     }
 
     private fun loadReferenceOverlay(style: Style) {
         referenceLayerFile?.let { file ->
             val (source, layers) = referenceLayersServer.sourceAndLayers(file) ?: return
             addOverlaySource(source)
-            layers.forEach { style.addLayerBelow(it, LABELS_ANCHOR_LAYER_ID) }
-
-            // Labels are hidden so they aren't drawn on top of the reference layer (same as GoogleMapFragment)
-            getLabelLayers(style).forEach { it.setProperties(visibility(Property.NONE)) }
+            layers.forEach { style.addLayerBelow(it, OVERLAYS_ANCHOR_LAYER_ID) }
         }
-    }
-
-    private fun getLabelLayers(style: Style): List<Layer> {
-        return style.layers.takeLastWhile { it is SymbolLayer }
     }
 
     private fun addOverlaySource(source: Source) {
@@ -708,6 +710,6 @@ class MapLibreMapFragment(private val configuration: Configuration) :
     }
 
     private companion object {
-        const val LABELS_ANCHOR_LAYER_ID = "labels_anchor"
+        const val OVERLAYS_ANCHOR_LAYER_ID = "overlays_anchor"
     }
 }
